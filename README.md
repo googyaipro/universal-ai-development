@@ -133,11 +133,18 @@ universal-ai-development/
 
 ## 5. Project Scaffolder & Production Blueprints
 
-The framework includes a standalone CLI generator ([`scripts/create_new_project.sh`](scripts/create_new_project.sh)) to scaffold new standardized repositories in seconds:
+The framework includes a standalone CLI generator ([`scripts/create_new_project.sh`](scripts/create_new_project.sh), aliased as `ai-scaffold`) and continuous upgrader ([`scripts/upgrade_project.sh`](scripts/upgrade_project.sh), aliased as `ai-upgrade`) to scaffold and synchronize repositories in seconds:
+
+### Global CLI Installation
+```bash
+# Link commands into ~/.local/bin (already in PATH)
+ln -sf $(pwd)/scripts/create_new_project.sh ~/.local/bin/ai-scaffold
+ln -sf $(pwd)/scripts/upgrade_project.sh ~/.local/bin/ai-upgrade
+```
 
 ### Blank Project (Standard Quality Gates Only)
 ```bash
-./scripts/create_new_project.sh \
+ai-scaffold \
   --name my_new_app \
   --target /path/to/my_new_app \
   --profiles python,docker
@@ -146,10 +153,18 @@ The framework includes a standalone CLI generator ([`scripts/create_new_project.
 ### Production Blueprint: `telegram-rag-bot` (Golden Reference)
 Scaffolds a complete, battle-tested multimodal AI assistant with Wiki-First RAG, native voice & video speech perception, interactive `/admin` control panel, and SQLite audit logging:
 ```bash
-./scripts/create_new_project.sh \
+ai-scaffold \
   --name auto_dealership_bot \
   --target /home/ingvar/clients/auto_dealership_bot \
   --template telegram-rag-bot
+```
+
+### Downstream Project Modernization & Upgrade
+Safely synchronizes downstream repositories to the latest framework standards, AI agent rules, and quality gates without touching business logic (`src/`), docs, or database state:
+```bash
+ai-upgrade --target /path/to/my_app
+# Or via scaffolder:
+ai-scaffold --upgrade --target /path/to/my_app
 ```
 
 The generated project comes with:

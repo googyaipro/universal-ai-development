@@ -8,25 +8,28 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REAL_SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(cd "$(dirname "${REAL_SCRIPT_PATH}")" && pwd)"
 TEMPLATE_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 PROJECT_NAME=""
 TARGET_DIR=""
 PROFILES="python,docker"
 TEMPLATE="blank"
+IS_UPGRADE=false
 
 print_usage() {
     cat <<EOF
 Usage: $(basename "$0") [OPTIONS]
 
 Options:
-  -n, --name NAME       Project name (required)
+  -n, --name NAME       Project name (required for scaffolding)
   -t, --target PATH     Target project directory (required)
   -p, --profiles LIST   Comma-separated active profiles (default: python,docker)
                         Available: python, typescript, docker, n8n, supabase
   -m, --template NAME   Production blueprint preset (default: blank)
                         Available: blank, telegram-rag-bot
+  -u, --upgrade         Upgrade an existing project to latest standards
   -h, --help            Show this help message and exit
 
 Examples:
@@ -35,6 +38,9 @@ Examples:
 
   # Scaffold full production-ready Wiki-first RAG Telegram bot
   $(basename "$0") --name clinic_bot --target /path/to/clinic_bot --template telegram-rag-bot
+
+  # Upgrade existing project to latest framework standards
+  $(basename "$0") --upgrade --target /path/to/existing_project
 EOF
 }
 
@@ -57,6 +63,10 @@ while [[ $# -gt 0 ]]; do
             TEMPLATE="$2"
             shift 2
             ;;
+        -u|--upgrade)
+            IS_UPGRADE=true
+            shift
+            ;;
         -h|--help)
             print_usage
             exit 0
@@ -68,6 +78,15 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
 done
+
+if [[ "${IS_UPGRADE}" = true ]]; then
+    if [[ -z "${TARGET_DIR}" ]]; then
+        echo "Error: --target PATH is required for upgrade." >&2
+        print_usage
+        exit 1
+    fi
+    exec "${SCRIPT_DIR}/upgrade_project.sh" --target "${TARGET_DIR}"
+fi
 
 if [[ -z "${PROJECT_NAME}" || -z "${TARGET_DIR}" ]]; then
     echo "Error: Both --name and --target arguments are required." >&2
