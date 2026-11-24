@@ -77,31 +77,37 @@ def scan_file(path: Path) -> list[str]:
     except Exception as err:
         return [f"Unable to read {path}: {err}"]
 
-    # 1. Check for private keys in all files
+    # 1. Check for committed environment files
+    if path.name.startswith(".env") and not path.name.endswith(".example"):
+        violations.append(
+            f"Forbidden environment file '{path.name}' detected at {path}. Never commit real .env files to Git!"
+        )
+
+    # 2. Check for private keys in all files
     if PRIVATE_KEY_PATTERN.search(content):
         violations.append(f"Private Key detected in {path}")
 
-    # 2. Check for token signatures in all files (except markdown docs that may contain placeholder formats)
+    # 3. Check for token signatures in all files (except markdown docs that may contain placeholder formats)
     if path.suffix.lower() != ".md":
         for pattern, name in TOKEN_PATTERNS:
             match = pattern.search(content)
             if match:
                 violations.append(f"Hardcoded {name} signature detected in {path}")
 
-    # 3. Check for disabled TLS strictly in executable code
+    # 4. Check for disabled TLS strictly in executable code
     if path.suffix.lower() in CODE_EXTENSIONS and "test" not in path.name.lower():
         for pattern, desc in INSECURE_TLS_PATTERNS:
             if pattern.search(content):
                 violations.append(f"{desc} in {path}")
 
-    # 4. Check for Supabase service_role in frontend/client code
+    # 5. Check for Supabase service_role in frontend/client code
     if path.suffix.lower() in CLIENT_EXTENSIONS or "frontend" in path.parts or "client" in path.parts:
         if "service_role" in content:
             violations.append(
                 f"Potentially leaked Supabase 'service_role' key referenced in client file: {path}"
             )
 
-    # 5. Check SQL migrations for missing RLS
+    # 6. Check SQL migrations for missing RLS
     if path.suffix.lower() in SQL_EXTENSIONS and "migration" in str(path).lower():
         create_table_matches = re.findall(
             r"CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+([a-zA-Z0-9_\.\"]+)",
@@ -119,6 +125,20 @@ def scan_file(path: Path) -> list[str]:
                 violations.append(
                     f"SQL Migration {path}: Table '{clean_table}' created without 'ENABLE ROW LEVEL SECURITY'"
                 )
+
+    # 7. Check Dockerfile non-root user enforcement
+    if "dockerfile" in path.name.lower():
+        user_matches = re.findall(
+            r"^\s*USER\s+([a-zA-Z0-9_\-]+)", content, re.MULTILINE | re.IGNORECASE
+        )
+        if not user_matches:
+            violations.append(
+                f"Dockerfile '{path}' does not specify a non-root 'USER' directive. Must adhere to standards/DOCKER.md"
+            )
+        elif user_matches[-1].lower() in ("0", "root"):
+            violations.append(
+                f"Dockerfile '{path}' explicitly sets final user to 'root' (UID 0). Must use an unprivileged user."
+            )
 
     return violations
 

@@ -126,6 +126,8 @@ fi
 
 echo "▶ Step 1: Synchronizing AI agent directives & root standards..."
 cp "${FRAMEWORK_ROOT}/GEMINI.md" "${TARGET_DIR}/"
+cp "${FRAMEWORK_ROOT}/CLAUDE.md" "${TARGET_DIR}/"
+cp "${FRAMEWORK_ROOT}/.cursorrules" "${TARGET_DIR}/"
 cp "${FRAMEWORK_ROOT}/CONTRIBUTING.md" "${TARGET_DIR}/"
 cp "${FRAMEWORK_ROOT}/.pre-commit-config.yaml" "${TARGET_DIR}/"
 
@@ -141,6 +143,7 @@ echo "▶ Step 4: Synchronizing quality validation scripts (scripts/)..."
 mkdir -p "${TARGET_DIR}/scripts"
 cp "${FRAMEWORK_ROOT}/scripts/validate_project.py" "${TARGET_DIR}/scripts/"
 cp "${FRAMEWORK_ROOT}/scripts/validate_i18n.py" "${TARGET_DIR}/scripts/"
+cp "${FRAMEWORK_ROOT}/scripts/sync_i18n.py" "${TARGET_DIR}/scripts/"
 cp "${FRAMEWORK_ROOT}/scripts/security_check.py" "${TARGET_DIR}/scripts/"
 cp "${FRAMEWORK_ROOT}/scripts/validate_n8n.py" "${TARGET_DIR}/scripts/"
 cp "${FRAMEWORK_ROOT}/scripts/install_hooks.sh" "${TARGET_DIR}/scripts/"

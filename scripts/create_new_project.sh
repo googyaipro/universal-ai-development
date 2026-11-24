@@ -110,6 +110,8 @@ TARGET_DIR="$(cd "${TARGET_DIR}" && pwd)"
 echo "▶ Copying standard core files..."
 # Copy root configurations
 cp "${TEMPLATE_ROOT}/GEMINI.md" "${TARGET_DIR}/"
+cp "${TEMPLATE_ROOT}/CLAUDE.md" "${TARGET_DIR}/"
+cp "${TEMPLATE_ROOT}/.cursorrules" "${TARGET_DIR}/"
 cp "${TEMPLATE_ROOT}/CONTRIBUTING.md" "${TARGET_DIR}/"
 cp "${TEMPLATE_ROOT}/.gitignore" "${TARGET_DIR}/"
 cp "${TEMPLATE_ROOT}/.pre-commit-config.yaml" "${TARGET_DIR}/"
@@ -155,7 +157,8 @@ cat <<EOF > "${TARGET_DIR}/config/project-profile.json"
       "fr",
       "fi",
       "ru",
-      "ka"
+      "ka",
+      "el"
     ],
     "policyFile": "config/i18n-policy.json"
   },

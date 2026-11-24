@@ -17,7 +17,8 @@
       "fr",
       "fi",
       "ru",
-      "ka"
+      "ka",
+      "el"
     ],
     "policyFile": "config/i18n-policy.json"
   },
