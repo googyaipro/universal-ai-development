@@ -7,6 +7,7 @@ import logging
 import re
 from typing import Any
 
+from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import Message
 
 logger = logging.getLogger(__name__)
@@ -169,13 +170,30 @@ async def safe_edit_message(
     text: str,
     parse_mode: str | None = "HTML",
     **kwargs: Any,
-) -> Message:
-    """Edit message text safely with HTML formatting and plain-text fallback."""
+) -> Message | None:
+    """Edit message text safely with HTML formatting, plain-text fallback, and ignoring 'message is not modified'."""
     formatted_text = markdown_to_telegram_html(text) if parse_mode == "HTML" else text
     try:
         return await message.edit_text(formatted_text, parse_mode=parse_mode, **kwargs)
+    except TelegramBadRequest as err:
+        if "message is not modified" in str(err).lower():
+            return message
+        logger.warning(
+            f"Failed to edit with parse_mode={parse_mode}: {err}. Falling back to plain text."
+        )
+        try:
+            return await message.edit_text(text, parse_mode=None, **kwargs)
+        except TelegramBadRequest as inner_err:
+            if "message is not modified" in str(inner_err).lower():
+                return message
+            raise
     except Exception as err:
         logger.warning(
             f"Failed to edit with parse_mode={parse_mode}: {err}. Falling back to plain text."
         )
-        return await message.edit_text(text, parse_mode=None, **kwargs)
+        try:
+            return await message.edit_text(text, parse_mode=None, **kwargs)
+        except TelegramBadRequest as inner_err:
+            if "message is not modified" in str(inner_err).lower():
+                return message
+            raise

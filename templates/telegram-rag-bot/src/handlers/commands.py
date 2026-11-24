@@ -13,6 +13,7 @@ from src.middlewares.i18n import SUPPORTED_LOCALES, set_user_locale
 from src.rag.retriever import WikiRetriever
 from src.storage.audit_log import AuditLogStore
 from src.storage.dialog_memory import DialogMemory
+from src.utils.telegram_helpers import safe_edit_message
 
 router = Router(name="commands")
 
@@ -23,30 +24,166 @@ LANGUAGE_NAMES = {
     "fi": "🇫🇮 Suomi",
     "ru": "🇷🇺 Русский",
     "ka": "🇬🇪 ქართული",
-    "el": "🇬🇷 Ελληνικά",
 }
 
 
-def is_admin_or_admin_chat(message: Message, settings: Settings) -> bool:
-    """Check if message is from an admin user or from the admin HQ chat."""
-    if settings.admin_chat_id and message.chat.id == settings.admin_chat_id:
+def is_admin_or_admin_chat(event: Message | CallbackQuery, settings: Settings) -> bool:
+    """Check if message or callback is from an admin user or from the admin HQ chat."""
+    chat = event.message.chat if isinstance(event, CallbackQuery) and event.message else getattr(event, "chat", None)
+    if chat and settings.admin_chat_id and chat.id == settings.admin_chat_id:
         return True
-    if message.from_user and message.from_user.id in settings.admin_ids:
+    if event.from_user and event.from_user.id in settings.admin_ids:
         return True
     return False
 
 
+def get_main_menu_markup(t: Callable[..., str], is_admin: bool = False) -> InlineKeyboardMarkup:
+    """Construct interactive main menu inline keyboard."""
+    buttons = [
+        [
+            InlineKeyboardButton(text=t("bot.btn_help"), callback_data="menu_help"),
+            InlineKeyboardButton(text=t("bot.btn_lang"), callback_data="menu_lang"),
+        ],
+        [
+            InlineKeyboardButton(text=t("bot.btn_clear"), callback_data="menu_clear"),
+            InlineKeyboardButton(text=t("bot.btn_id"), callback_data="menu_id"),
+        ],
+    ]
+    if is_admin:
+        buttons.append(
+            [
+                InlineKeyboardButton(text=t("bot.btn_admin"), callback_data="admin_panel"),
+                InlineKeyboardButton(text=t("bot.btn_docs"), callback_data="admin_docs"),
+            ]
+        )
+    return InlineKeyboardMarkup(inline_keyboard=buttons)
+
+
 @router.message(CommandStart())
-async def handle_start(message: Message, t: Callable[..., str]) -> None:
+async def handle_start(
+    message: Message,
+    settings: Settings,
+    t: Callable[..., str],
+) -> None:
     user_name = message.from_user.first_name if message.from_user else "User"
     welcome_text = t("bot.welcome", name=user_name)
-    await message.answer(welcome_text)
+    is_admin = is_admin_or_admin_chat(message, settings)
+    await message.answer(
+        welcome_text,
+        reply_markup=get_main_menu_markup(t, is_admin=is_admin),
+    )
 
 
 @router.message(Command("help"))
-async def handle_help(message: Message, t: Callable[..., str]) -> None:
+async def handle_help(
+    message: Message,
+    settings: Settings,
+    t: Callable[..., str],
+) -> None:
     help_text = t("bot.help")
-    await message.answer(help_text)
+    is_admin = is_admin_or_admin_chat(message, settings)
+    await message.answer(
+        help_text,
+        reply_markup=get_main_menu_markup(t, is_admin=is_admin),
+    )
+
+
+@router.callback_query(F.data == "menu_main")
+async def handle_callback_menu_main(
+    callback: CallbackQuery,
+    settings: Settings,
+    t: Callable[..., str],
+) -> None:
+    user_name = callback.from_user.first_name if callback.from_user else "User"
+    welcome_text = t("bot.welcome", name=user_name)
+    is_admin = is_admin_or_admin_chat(callback, settings)
+    if callback.message:
+        await safe_edit_message(
+            callback.message,
+            welcome_text,
+            reply_markup=get_main_menu_markup(t, is_admin=is_admin),
+        )
+    await callback.answer()
+
+
+@router.callback_query(F.data == "menu_help")
+async def handle_callback_menu_help(
+    callback: CallbackQuery,
+    settings: Settings,
+    t: Callable[..., str],
+) -> None:
+    help_text = t("bot.help")
+    is_admin = is_admin_or_admin_chat(callback, settings)
+    if callback.message:
+        await safe_edit_message(
+            callback.message,
+            help_text,
+            reply_markup=get_main_menu_markup(t, is_admin=is_admin),
+        )
+    await callback.answer()
+
+
+@router.callback_query(F.data == "menu_lang")
+async def handle_callback_menu_lang(
+    callback: CallbackQuery,
+    t: Callable[..., str],
+) -> None:
+    keyboard_buttons = [
+        [InlineKeyboardButton(text=LANGUAGE_NAMES[code], callback_data=f"lang:{code}")]
+        for code in SUPPORTED_LOCALES
+    ]
+    keyboard_buttons.append(
+        [InlineKeyboardButton(text=t("admin.btn_back"), callback_data="menu_main")]
+    )
+    markup = InlineKeyboardMarkup(inline_keyboard=keyboard_buttons)
+    if callback.message:
+        await safe_edit_message(callback.message, f"{t('common.language')}:", reply_markup=markup)
+    await callback.answer()
+
+
+@router.callback_query(F.data == "menu_clear")
+async def handle_callback_menu_clear(
+    callback: CallbackQuery,
+    dialog_memory: DialogMemory,
+    t: Callable[..., str],
+) -> None:
+    if callback.from_user:
+        await dialog_memory.clear_history(callback.from_user.id)
+    cleared_text = t("bot.history_cleared")
+    markup = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=t("admin.btn_back"), callback_data="menu_main")]
+        ]
+    )
+    if callback.message:
+        await safe_edit_message(callback.message, cleared_text, reply_markup=markup)
+    await callback.answer(t("bot.history_cleared"))
+
+
+@router.callback_query(F.data == "menu_id")
+async def handle_callback_menu_id(
+    callback: CallbackQuery,
+    t: Callable[..., str],
+) -> None:
+    chat_title = callback.message.chat.title if callback.message and callback.message.chat else "Private Chat"
+    user_id = callback.from_user.id if callback.from_user else "N/A"
+    user_name = callback.from_user.full_name if callback.from_user else "N/A"
+    chat_id = callback.message.chat.id if callback.message and callback.message.chat else "N/A"
+    text = (
+        "🔍 *Telegram Diagnostic Info*:\n"
+        f"• *Chat ID*: `{chat_id}`\n"
+        f"• *Chat Title*: `{chat_title}`\n"
+        f"• *Your User ID*: `{user_id}`\n"
+        f"• *Your Name*: `{user_name}`"
+    )
+    markup = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=t("admin.btn_back"), callback_data="menu_main")]
+        ]
+    )
+    if callback.message:
+        await safe_edit_message(callback.message, text, parse_mode="Markdown", reply_markup=markup)
+    await callback.answer()
 
 
 @router.message(Command("id"))
@@ -85,7 +222,7 @@ async def handle_lang_selection(callback: CallbackQuery, t: Callable[..., str]) 
     if set_user_locale(callback.from_user.id, code):
         lang_name = LANGUAGE_NAMES.get(code, code)
         if callback.message:
-            await callback.message.edit_text(t("bot.language_changed", lang=lang_name))
+            await safe_edit_message(callback.message, t("bot.language_changed", lang=lang_name))
     await callback.answer()
 
 

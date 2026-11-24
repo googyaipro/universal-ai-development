@@ -29,3 +29,16 @@ def test_secret_str_masking() -> None:
 def test_admin_ids_parsing() -> None:
     settings = Settings(admin_user_ids_raw="12345, 67890, invalid, 111")
     assert settings.admin_ids == {12345, 67890, 111}
+
+
+def test_alias_choices_model_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MODEL", "gemini-4-neon")
+    monkeypatch.setenv("EMBEDDING_MODEL", "custom-embed-model")
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "custom_token_123")
+    monkeypatch.setenv("ADMIN_HQ_CHAT_ID", "-100123456789")
+
+    settings = Settings()
+    assert settings.gemini_model == "gemini-4-neon"
+    assert settings.gemini_embedding_model == "custom-embed-model"
+    assert settings.bot_token.get_secret_value() == "custom_token_123"
+    assert settings.admin_chat_id == -100123456789

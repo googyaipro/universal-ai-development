@@ -8,10 +8,6 @@
 
 Production-grade, multimodal Telegram assistant engineered according to the **Universal AI Development Standard**. Powered by **Google GenAI** (`gemini-3.5-flash-lite`), native multimodal speech perception, **Wiki-First RAG** knowledge retrieval, and an interactive **Knowledge Ops** Telegram administration workflow.
 
-<p align="center">
-  <img src="docs/assets/smart_bot_mockup.jpg" alt="Smart Bot Mockup" width="750">
-</p>
-
 ---
 
 ## Architecture Overview
@@ -28,7 +24,7 @@ flowchart TD
     subgraph BotCore["Smart Bot Core Engine (aiogram 3.x)"]
         Debounce["Debounce Middleware (1.5s)"]
         Throttle["Throttling Middleware (Rate Limit)"]
-        I18n["i18n Middleware (7 Locales - Default: EN)"]
+        I18n["i18n Middleware (6 Locales)"]
         Router["Modular Dispatcher & Routers"]
         AlertService["Alert & Incident Service"]
     end
@@ -98,15 +94,14 @@ flowchart TD
 * **Incident Alerting**: Global unhandled exceptions captured by `@dp.error()` are immediately dispatched as structured incident alerts to the Telegram Admin HQ chat.
 * **Anti-Flood & Debounce**: Rapid consecutive user messages are accumulated within a 1.5s debounce buffer into a single prompt.
 
-### 5. Multilingual Interface (7 Synchronized Locales)
-Full UI internationalization across 7 languages with 100% key parity enforced by automated quality gates (English is the mandatory default and fallback):
+### 5. Multilingual Interface (6 Synchronized Locales)
+Full UI internationalization across 6 languages with 100% key parity enforced by automated quality gates:
 * 🇬🇧 English (`en` - Default)
 * 🇩🇪 Deutsch (`de`)
 * 🇫🇷 Français (`fr`)
 * 🇫🇮 Suomi (`fi`)
 * 🇷🇺 Русский (`ru`)
 * 🇬🇪 ქართული (`ka`)
-* 🇬🇷 Ελληνικά (`el`)
 
 ---
 
@@ -137,21 +132,22 @@ Full UI internationalization across 7 languages with 100% key parity enforced by
 
 ## Deployment & Running
 
-### Option A: Local / VPS Long Polling (Fastest)
+### Option A: Turnkey One-Command Start (Make / Polling)
 
-Does not require a public IP, domain name, or open ports.
+Recommended default. Automatically normalizes host volume permissions (UID 1000), builds container, and starts in polling mode:
 
 ```bash
-# 1. Clone repository
-git clone <repo-url> smart_bot
-cd smart_bot
+# 1. Turnkey start (all-inclusive)
+make run
 
-# 2. Configure environment
-cp .env.example .env
-# Edit .env with your BOT_TOKEN, GEMINI_API_KEY, and ADMIN_CHAT_ID
+# 2. View streaming logs
+make logs
 
-# 3. Build and launch with Docker Compose
-docker compose up -d --build
+# 3. Halt the service
+make stop
+
+# 4. View all automation targets
+make help
 ```
 
 ### Option B: Cloudflare Zero-Trust Tunnel (Webhook without Open Ports)
@@ -181,7 +177,7 @@ All commits are checked by git pre-commit hooks:
 # Run comprehensive project validation
 python3 scripts/validate_project.py
 
-# Run translation key-parity validator across all 7 locales
+# Run translation key-parity validator across all 6 locales
 python3 scripts/validate_i18n.py
 ```
 

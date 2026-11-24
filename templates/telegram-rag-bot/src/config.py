@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,14 +22,14 @@ class Settings(BaseSettings):
     # Telegram Credentials
     bot_token: SecretStr = Field(
         default=SecretStr("mock_bot_token_for_dry_run_testing_only"),
-        validation_alias="BOT_TOKEN",
+        validation_alias=AliasChoices("BOT_TOKEN", "TELEGRAM_BOT_TOKEN"),
         description="Telegram Bot API Token",
     )
 
     # Communication Mode: polling or webhook
     bot_mode: str = Field(
         default="polling",
-        validation_alias="BOT_MODE",
+        validation_alias=AliasChoices("BOT_MODE", "MODE"),
         description="Bot communication mode: 'polling' or 'webhook'",
     )
     webhook_url: str = Field(
@@ -61,12 +61,12 @@ class Settings(BaseSettings):
     # Access Control & Security
     admin_chat_id: int | None = Field(
         default=None,
-        validation_alias="ADMIN_CHAT_ID",
+        validation_alias=AliasChoices("ADMIN_CHAT_ID", "ADMIN_HQ_CHAT_ID"),
         description="Telegram Group Chat ID for Admin HQ, doc uploads, and alerts",
     )
     admin_user_ids_raw: str = Field(
         default="",
-        validation_alias="ADMIN_USER_IDS",
+        validation_alias=AliasChoices("ADMIN_USER_IDS", "ADMIN_IDS"),
         description="Comma-separated Telegram user IDs with administrative permissions",
     )
     rate_limit_delay: float = Field(
@@ -83,18 +83,23 @@ class Settings(BaseSettings):
     # Google Gemini API
     gemini_api_key: SecretStr = Field(
         default=SecretStr("mock_gemini_api_key_for_testing_only"),
-        validation_alias="GEMINI_API_KEY",
+        validation_alias=AliasChoices("GEMINI_API_KEY", "GOOGLE_API_KEY"),
         description="Google Gemini API Key",
     )
     gemini_model: str = Field(
         default="gemini-3.5-flash-lite",
-        validation_alias="GEMINI_MODEL",
+        validation_alias=AliasChoices("GEMINI_MODEL", "MODEL", "LLM_MODEL"),
         description="Gemini LLM model name for reasoning & multimodal STT",
     )
     gemini_embedding_model: str = Field(
         default="gemini-embedding-2",
-        validation_alias="GEMINI_EMBEDDING_MODEL",
+        validation_alias=AliasChoices("GEMINI_EMBEDDING_MODEL", "EMBEDDING_MODEL"),
         description="Embedding model for vector retrieval",
+    )
+    gemini_stt_model: str = Field(
+        default="gemini-3.5-flash-lite",
+        validation_alias=AliasChoices("GEMINI_STT_MODEL", "STT_MODEL"),
+        description="Gemini model specifically dedicated to speech-to-text multimodal transcription",
     )
 
     # Bot Tuning & Memory

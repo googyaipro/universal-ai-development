@@ -10,7 +10,7 @@ from pathlib import Path
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
-from aiogram.types import ErrorEvent
+from aiogram.types import BotCommand, BotCommandScopeDefault, ErrorEvent
 from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
 from aiohttp import web
 
@@ -83,9 +83,31 @@ async def build_dispatcher(
     return dp
 
 
+async def setup_bot_commands(bot: Bot) -> None:
+    """Register standard commands in Telegram menu button."""
+    commands = [
+        BotCommand(command="start", description="🚀 Main menu / Главное меню"),
+        BotCommand(command="help", description="ℹ️ Help & capabilities / Справка"),
+        BotCommand(command="lang", description="🌐 Language / Выбор языка"),
+        BotCommand(command="clear", description="🗑 Clear history / Очистить память"),
+        BotCommand(command="forget", description="🗑 Forget history / Забыть контекст"),
+        BotCommand(command="id", description="🔍 Diagnostic ID / Мой ID"),
+        BotCommand(command="admin", description="🛠 Admin panel / Панель админа"),
+        BotCommand(command="docs", description="📚 Wiki articles / База знаний"),
+    ]
+    try:
+        await bot.set_my_commands(commands, scope=BotCommandScopeDefault())
+        logger.info("Bot commands registered successfully in Telegram menu button.")
+    except Exception as exc:
+        logger.warning(f"Failed to register bot commands in Telegram: {exc}")
+
+
 async def run_polling(bot: Bot, dp: Dispatcher, settings: Settings, indexed_count: int) -> None:
     """Run bot via Telegram Long Polling with startup notification."""
     logger.info("Starting Telegram long polling...")
+
+    # Register bot menu commands in Telegram
+    await setup_bot_commands(bot)
 
     # Notify admin chat about successful startup
     if settings.admin_chat_id:
@@ -114,6 +136,7 @@ def run_webhook(bot: Bot, dp: Dispatcher, settings: Settings, indexed_count: int
     )
 
     async def on_startup(bot: Bot) -> None:
+        await setup_bot_commands(bot)
         secret = settings.webhook_secret.get_secret_value() or None
         logger.info(f"Registering webhook in Telegram: {settings.webhook_url}")
         await bot.set_webhook(

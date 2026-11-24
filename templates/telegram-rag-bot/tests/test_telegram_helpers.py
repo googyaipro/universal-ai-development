@@ -66,3 +66,22 @@ def test_safe_edit_message_fallback_on_error() -> None:
         assert message.edit_text.call_args_list[1].kwargs.get("parse_mode") is None
 
     asyncio.run(run_test())
+
+
+def test_safe_edit_message_ignores_message_not_modified() -> None:
+    async def run_test() -> None:
+        from aiogram.exceptions import TelegramBadRequest
+
+        message = MagicMock()
+        err = TelegramBadRequest(
+            method=MagicMock(),
+            message="Bad Request: message is not modified: specified new message content and reply markup are exactly the same as a current content and reply markup of the message",
+        )
+        message.edit_text = AsyncMock(side_effect=err)
+
+        result = await safe_edit_message(message, "Same text")
+        # Must catch TelegramBadRequest without raising and return message
+        assert result is message
+        message.edit_text.assert_awaited_once()
+
+    asyncio.run(run_test())

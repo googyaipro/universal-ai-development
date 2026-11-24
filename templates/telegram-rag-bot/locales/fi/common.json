@@ -14,7 +14,13 @@
     "access_denied": "⛔ Pääsy estetty. Tämä komento on vain ylläpitäjille.",
     "history_cleared": "🗑 Keskusteluhistoriasi on tyhjennetty.",
     "rate_limit": "⏳ Hidasta hieman! Odota hetki ennen seuraavan viestin lähettämistä.",
-    "file_too_large": "⚠️ Tiedosto on liian suuri. Suurin tuettu koko on 20 Mt."
+    "file_too_large": "⚠️ Tiedosto on liian suuri. Suurin tuettu koko on 20 Mt.",
+    "btn_help": "ℹ️ Ohje & Valikko",
+    "btn_lang": "🌐 Kieli",
+    "btn_clear": "🗑 Tyhjennä muisti",
+    "btn_id": "🔍 Oma ID",
+    "btn_admin": "🛠 Ylläpitopaneeli",
+    "btn_docs": "📚 Wiki-asiakirjat"
   },
   "common": {
     "save": "Tallenna",

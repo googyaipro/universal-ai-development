@@ -104,7 +104,7 @@ Set the production variables:
 # ==============================================================================
 # Smart Bot Production Configuration
 # ==============================================================================
-BOT_TOKEN=8642020181:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+BOT_TOKEN=1234567890:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 BOT_MODE=polling
 
 # Knowledge & Multimodal AI
@@ -113,8 +113,8 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 GEMINI_EMBEDDING_MODEL=gemini-embedding-2
 
 # Administration HQ Group & Master Admins
-ADMIN_CHAT_ID=-1004392400504
-ADMIN_USER_IDS=1522730105
+ADMIN_CHAT_ID=-1001234567890
+ADMIN_USER_IDS=123456789,987654321
 
 # Rate Limiting & Storage
 RATE_LIMIT_DELAY=1.0
@@ -130,13 +130,27 @@ STORAGE_DIR=storage
 
 This is the recommended default. It requires zero open firewall ports and is immune to external port scans.
 
-### Start the Service
+### Step 5.1: Start the Service
 ```bash
 cd /opt/smart_bot
 docker compose up -d --build
 ```
 
-### Verify Status and Health
+### Step 5.2: Mandatory Volume Permission Normalization (UID 1000)
+> [!IMPORTANT]
+> **Always execute this command immediately after initial deployment or after pulling new code as `root`:**
+```bash
+chown -R 1000:1000 storage docs && chmod -R 775 storage docs && docker compose restart smart_bot
+```
+**Why this is mandatory:** The container process runs under unprivileged user `appuser` (`UID 1000`) for enterprise security. When host files or directories are created by `root` (`UID 0`), SQLite cannot create WAL journals (`dialog_memory.sqlite3-wal`) or update vector indices, throwing `PermissionError: [Errno 13] Permission denied`. This command grants full ownership to UID 1000.
+
+Alternatively, use the automated one-command update script:
+```bash
+chmod +x deploy/update.sh
+./deploy/update.sh
+```
+
+### Step 5.3: Verify Status and Health
 ```bash
 # Check container status (must show "(healthy)")
 docker compose ps
@@ -234,7 +248,27 @@ ls -lh /opt/smart_bot/backups/
 
 - [x] **Zero Inbound Ports**: Only SSH is open on UFW; Webhook traffic routes via Cloudflare Tunnel.
 - [x] **Unprivileged Runtime**: Container runs as non-root `appuser` (UID 1000).
+- [x] **Host Volume Permissions**: `storage/` and `docs/` must remain owned by UID 1000 (`chown -R 1000:1000 storage docs && chmod -R 775 storage docs`) so unprivileged SQLite can write WAL journals.
 - [x] **Log Rotation**: Docker JSON log driver restricted to max 10MB x 5 files (prevents disk exhaustion).
 - [x] **Resource Caps**: CPU capped at 1.0 core, RAM capped at 512MB.
 - [x] **Path Traversal Protection**: All `/admin` document uploads sanitized with strict regex.
 - [x] **Encrypted Secrets**: Tokens masked in logs and loaded securely from environment variables.
+
+---
+
+## 10. Troubleshooting & Common Operational Issues
+
+### 10.1 `PermissionError: [Errno 13] Permission denied: 'storage/...'`
+- **Symptom**: New users cannot record dialogs; voice/video notes fail for non-admins; SQLite reports `unable to open database file` or `attempt to write a readonly database`.
+- **Cause**: Host directories `storage/` or `docs/` were created or touched by `root` (UID 0), preventing the unprivileged container process `appuser` (UID 1000) from creating SQLite WAL files (`.sqlite3-wal`) or updating `vector_index.json`.
+- **Resolution**:
+  ```bash
+  chown -R 1000:1000 storage docs
+  chmod -R 775 storage docs
+  docker compose restart smart_bot
+  ```
+
+### 10.2 Voice & Video Transcription Fails with 429 Quota Exceeded
+- **Symptom**: Voice/video notes reply with `🔇 В этом сообщении не обнаружена разборчивая речь`.
+- **Cause**: Using a preview model with 0 free tier quota for multimodal perception.
+- **Resolution**: Keep `GEMINI_STT_MODEL=gemini-3.5-flash-lite` in `.env`. Smart Bot includes automatic fallback to `gemini-3.5-flash-lite`.

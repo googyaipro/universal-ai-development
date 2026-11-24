@@ -123,3 +123,38 @@ def test_generate_rag_answer_handles_safety_block_gracefully() -> None:
         assert "safety policy constraints" in answer.lower()
 
     asyncio.run(run_test())
+
+
+def test_transcribe_multimodal_bytes_fallback_on_failure() -> None:
+    """Verify that if custom STT model fails (e.g. quota 429), it falls back to gemini-3.5-flash-lite."""
+    async def run_test() -> None:
+        settings = Settings(
+            telegram_bot_token=SecretStr("123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"),
+            gemini_api_key=SecretStr("live_valid_key"),
+            gemini_stt_model="gemini-4-neon",
+        )
+        service = AIService(settings=settings)
+
+        mock_fallback_resp = MagicMock()
+        mock_fallback_resp.text = "Transcribed text from fallback model"
+
+        # First call with gemini-4-neon raises 429; second call with gemini-3.5-flash-lite succeeds
+        mock_generate = AsyncMock(
+            side_effect=[
+                RuntimeError("429 RESOURCE_EXHAUSTED: limit: 0"),
+                mock_fallback_resp,
+            ]
+        )
+        service.client = MagicMock()
+        service.client.aio.models.generate_content = mock_generate
+
+        result = await service.transcribe_multimodal_bytes(
+            data=b"dummy_audio_bytes",
+            mime_type="audio/ogg",
+        )
+
+        assert result == "Transcribed text from fallback model"
+        assert mock_generate.call_count == 2
+        assert mock_generate.call_args_list[1].kwargs["model"] == "gemini-3.5-flash-lite"
+
+    asyncio.run(run_test())

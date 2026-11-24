@@ -132,15 +132,31 @@ class AIService:
             return f"[MOCK TRANSCRIPTION] Transcribed audio/video stream ({len(data)} bytes, mime={mime_type})."
 
         media_part = types.Part.from_bytes(data=data, mime_type=mime_type)
+        stt_model = self.settings.gemini_stt_model or "gemini-3.5-flash-lite"
 
-        response = await self.client.aio.models.generate_content(
-            model=self.settings.gemini_model,
-            contents=[media_part, user_prompt],
-            config=types.GenerateContentConfig(
-                temperature=0.0,
-            ),
-        )
-        return (response.text or "").strip()
+        try:
+            response = await self.client.aio.models.generate_content(
+                model=stt_model,
+                contents=[media_part, user_prompt],
+                config=types.GenerateContentConfig(
+                    temperature=0.0,
+                ),
+            )
+            return (response.text or "").strip()
+        except Exception as exc:
+            logger.error("Multimodal transcription failed with model '%s': %s", stt_model, exc)
+            if stt_model != "gemini-3.5-flash-lite":
+                try:
+                    logger.info("Attempting STT fallback with 'gemini-3.5-flash-lite'...")
+                    response = await self.client.aio.models.generate_content(
+                        model="gemini-3.5-flash-lite",
+                        contents=[media_part, user_prompt],
+                        config=types.GenerateContentConfig(temperature=0.0),
+                    )
+                    return (response.text or "").strip()
+                except Exception as fb_exc:
+                    logger.error("Fallback STT with 'gemini-3.5-flash-lite' failed: %s", fb_exc)
+            return ""
 
     async def generate_embedding(self, text: str) -> list[float]:
         """Generate text embedding vector for semantic search."""

@@ -13,6 +13,7 @@ User=deploy
 Group=docker
 
 # Lifecycle commands
+ExecStartPre=/usr/bin/bash -c "chown -R 1000:1000 storage docs 2>/dev/null || true; chmod -R 775 storage docs 2>/dev/null || true"
 ExecStart=/usr/bin/docker compose up -d --remove-orphans
 ExecStop=/usr/bin/docker compose down
 ExecReload=/usr/bin/docker compose restart

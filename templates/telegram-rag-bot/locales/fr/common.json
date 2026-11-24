@@ -14,7 +14,13 @@
     "access_denied": "⛔ Accès refusé. Cette commande est réservée aux administrateurs.",
     "history_cleared": "🗑 Votre historique de conversation a été effacé.",
     "rate_limit": "⏳ Veuillez ralentir ! Attendez un moment avant d'envoyer un autre message.",
-    "file_too_large": "⚠️ Le fichier est trop volumineux. La taille maximale prise en charge est de 20 Mo."
+    "file_too_large": "⚠️ Le fichier est trop volumineux. La taille maximale prise en charge est de 20 Mo.",
+    "btn_help": "ℹ️ Aide & Menu",
+    "btn_lang": "🌐 Langue",
+    "btn_clear": "🗑 Effacer la mémoire",
+    "btn_id": "🔍 Mon ID",
+    "btn_admin": "🛠 Panneau d'admin",
+    "btn_docs": "📚 Documents Wiki"
   },
   "common": {
     "save": "Enregistrer",

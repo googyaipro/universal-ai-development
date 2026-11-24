@@ -74,11 +74,16 @@ async def handle_voice_message(
         voice_bytes = buffer.getvalue()
 
         # Transcribe via Gemini multimodal perception
-        transcription = await ai_service.transcribe_multimodal_bytes(
-            data=voice_bytes,
-            mime_type="audio/ogg",
-            user_prompt=VOICE_NOTE_STT_PROMPT,
-        )
+        try:
+            transcription = await ai_service.transcribe_multimodal_bytes(
+                data=voice_bytes,
+                mime_type="audio/ogg",
+                user_prompt=VOICE_NOTE_STT_PROMPT,
+            )
+        except Exception as err:
+            logger.error("Voice transcription failed: %s", err)
+            await message.answer(t("bot.error_generic"))
+            return
 
         if not transcription.strip():
             await message.answer(t("bot.no_speech_detected"))
@@ -145,11 +150,16 @@ async def handle_video_note_message(
         video_bytes = buffer.getvalue()
 
         # Extract only spoken speech via Gemini multimodal perception
-        transcription = await ai_service.transcribe_multimodal_bytes(
-            data=video_bytes,
-            mime_type="video/mp4",
-            user_prompt=VIDEO_NOTE_STT_PROMPT,
-        )
+        try:
+            transcription = await ai_service.transcribe_multimodal_bytes(
+                data=video_bytes,
+                mime_type="video/mp4",
+                user_prompt=VIDEO_NOTE_STT_PROMPT,
+            )
+        except Exception as err:
+            logger.error("Video note transcription failed: %s", err)
+            await message.answer(t("bot.error_generic"))
+            return
 
         if not transcription.strip():
             await message.answer(t("bot.no_speech_detected"))

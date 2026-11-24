@@ -14,7 +14,13 @@
     "access_denied": "⛔ Access denied. This command is restricted to administrators.",
     "history_cleared": "🗑 Your conversation history has been cleared.",
     "rate_limit": "⏳ Please slow down! Wait a moment before sending another message.",
-    "file_too_large": "⚠️ File is too large. Maximum supported size is 20 MB."
+    "file_too_large": "⚠️ File is too large. Maximum supported size is 20 MB.",
+    "btn_help": "ℹ️ Help & Menu",
+    "btn_lang": "🌐 Language",
+    "btn_clear": "🗑 Clear Memory",
+    "btn_id": "🔍 My ID",
+    "btn_admin": "🛠 Admin Panel",
+    "btn_docs": "📚 Wiki Docs"
   },
   "common": {
     "save": "Save",
