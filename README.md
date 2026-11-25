@@ -101,7 +101,8 @@ universal-ai-development/
 │   ├── SUPABASE.md              # PostgreSQL migrations & RLS policies
 │   ├── GIT.md                   # Conventional Commits & branching
 │   ├── GOOGLE_WORKSPACE.md      # Google Workspace MCP & gwscli standard
-│   └── PRIVACY.md               # Multi-jurisdictional Privacy by Design
+│   ├── PRIVACY.md               # Multi-jurisdictional Privacy by Design
+│   └── PAYMENTS.md              # Payment processing, PCI-DSS SAQ A & webhooks
 │
 ├── config/
 │   ├── i18n-policy.json         # Localization policy configuration

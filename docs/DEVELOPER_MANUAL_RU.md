@@ -206,6 +206,10 @@ ai-upgrade --target ~/M8_Coding/my_app
 - **Бэкап базы данных и статей:** `./deploy/backup.sh`
 - **Восстановление из бэкапа:** `./deploy/restore.sh`
 
+### Платёжные интеграции (`standards/PAYMENTS.md`)
+- **Выбор шлюза:** изолируйте оплату через адаптер `PaymentProvider`. Для SaaS с глобальными налогами используйте **Merchant of Record** (`Paddle` / `Lemon Squeezy`) или прямой **Stripe**; для цифровых товаров/AI-подписок в Telegram-ботах — **Telegram Stars (`XTR`)** (фиатные шлюзы только для офлайн-услуг и физических товаров); для РФ — **ЮKassa / CloudPayments** с передачей чека 54-ФЗ в ОФД.
+- **Обязательные правила:** никакого приёма номеров карт на сервере (Hosted Checkout / Elements), суммы строго в целых минимальных единицах (`amount_minor: int`), выдача доступа только по проверенному Webhook с `idempotency_key`, приём вебхуков через Cloudflare Zero-Trust Tunnel и анонимизация PII (без удаления строк) в таблице `payments` при GDPR-удалении пользователя.
+
 ---
 
 ## 8. Troubleshooting (Что делать, если коммит заблокирован)

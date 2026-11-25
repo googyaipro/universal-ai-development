@@ -43,6 +43,7 @@ All AI coding agents (including Claude Code, Gemini CLI, and Antigravity) are bo
 - **NEVER** bypass Git pre-commit hooks using `--no-verify`.
 - **NEVER** call Google Workspace REST APIs directly from AI agents; always use official Google Workspace MCP servers or `gwscli` (see `standards/GOOGLE_WORKSPACE.md`).
 - **ALWAYS** enforce Privacy by Design according to `config/privacy-policy.json` and `standards/PRIVACY.md` (consent ledger, GPC, PII redaction, DSAR export/delete).
+- **ALWAYS** follow `standards/PAYMENTS.md` for billing: zero raw card handling (PCI-DSS SAQ A), integer minor units, verified webhooks with idempotency, Telegram Stars for digital bot goods, and anonymized financial ledger retention.
 - Always verify Row-Level Security (RLS) on all Supabase/PostgreSQL tables.
 
 ---

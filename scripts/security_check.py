@@ -28,6 +28,10 @@ TOKEN_PATTERNS = [
     (re.compile(r"AKIA[0-9A-Z]{16}"), "AWS Access Key ID"),
     (re.compile(r"AIza[0-9A-Za-z\\-_]{35}"), "Google API Key"),
     (re.compile(r"sk-[a-zA-Z0-9]{32,64}"), "OpenAI Secret Key"),
+    (re.compile(r"sk_live_[0-9a-zA-Z]{24,}"), "Stripe Live Secret Key"),
+    (re.compile(r"rk_live_[0-9a-zA-Z]{24,}"), "Stripe Live Restricted Key"),
+    (re.compile(r"whsec_[0-9a-zA-Z]{24,}"), "Payment Webhook Signing Secret"),
+    (re.compile(r"pdl_live_apikey_[0-9a-zA-Z_\-]{20,}"), "Paddle Live API Key"),
 ]
 
 INSECURE_TLS_PATTERNS = [

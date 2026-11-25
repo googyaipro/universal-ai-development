@@ -206,6 +206,10 @@ Full operational guide: [`templates/telegram-rag-bot/deploy/VPS_DEPLOYMENT_GUIDE
 - **Backup database & knowledge base:** `./deploy/backup.sh`
 - **Disaster recovery restore:** `./deploy/restore.sh`
 
+### Payment Integrations (`standards/PAYMENTS.md`)
+- **Providers:** Isolate billing behind a `PaymentProvider` adapter. Use **Merchant of Record** (`Paddle` / `Lemon Squeezy`) to offload global VAT/Sales Tax, **Stripe** for direct cards, **Telegram Stars (`XTR`)** for digital goods/AI access inside Telegram bots (fiat gateways are for physical/offline goods only), and **YooKassa / CloudPayments** with 54-FZ `receipt` payloads in Russia.
+- **Core Rules:** Zero raw card touch (Hosted Checkout / Elements), integer minor units (`amount_minor: int`), Webhook-First fulfillment with HMAC signature + `payment_events` deduplication, Cloudflare Zero-Trust Tunnel for webhook ingress, and PII anonymization (never row deletion) of `payments` on GDPR erasure.
+
 ---
 
 ## 8. Troubleshooting (When a Commit Is Blocked)
