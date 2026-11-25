@@ -14,12 +14,13 @@
 | :--- | :--- |
 | Показать шпаргалку прямо в терминале | `ai-help --ru` (RU) / `ai-help` (EN) / `ai-help --prompts` |
 | Создать новый пустой проект | `ai-scaffold --name my_app --target ~/M8_Coding/my_app --profiles python,docker` |
-| Создать проект со своими языками (напр. EN + AR) | `ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar` |
+| Создать проект со своими языками (напр. EN + AR) | `ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar --compliance UAE_PDPL` |
 | Создать готового Telegram RAG-бота | `ai-scaffold --name my_bot --target ~/M8_Coding/my_bot --template telegram-rag-bot` |
 | Обновить старый проект под новые стандарты | `ai-upgrade --target ~/M8_Coding/my_app` |
 | Раскатать недостающие ключи переводов из `en` | `python3 scripts/sync_i18n.py --tag-untranslated` |
 | Проверить паритет всех словарей переводов | `python3 scripts/validate_i18n.py` |
 | Проверить утечки ключей, `.env`, RLS, Docker `root` | `python3 scripts/security_check.py` |
+| Проверить политику приватности и утечки PII в логах | `python3 scripts/validate_privacy.py` |
 | Запустить общую проверку проекта | `python3 scripts/validate_project.py` |
 | Прогнать все `pre-commit` хуки вручную | `pre-commit run --all-files` |
 
@@ -53,14 +54,17 @@
 - `blank` *(по умолчанию)* — чистый каркас со стандартами, правилами AI, локализацией, валидаторами, `pre-commit` и GitHub Actions.
 - `telegram-rag-bot` — готовый боевой Wiki-First RAG бот (`aiogram 3.x`, Google GenAI SDK, голос/видео-кружки, `/admin`-панель, аудит SQLite, скрипты VPS).
 
-### Шаг 3. Выбор языков (`--locales`)
+### Шаг 3. Выбор языков и приватности (`--locales`, `--compliance`)
 - Без флага `--locales` подключаются **7 базовых языков**: `en,de,fr,fi,ru,ka,el`.
 - Передайте `--locales en,ar` (или `--locales en`), чтобы задать свой набор. Английский (`en`) добавляется автоматически как обязательный дефолт/fallback, а RTL-языки (`ar`, `he` и др.) автоматически попадают в `rtlLocales`.
+- Передайте `--compliance` с нужными законами о ПДн (`EU_GDPR, UK_GDPR, US_CCPA, UAE_PDPL, KSA_PDPL, RU_152FZ, CH_FADP, BR_LGPD, NONE`). По умолчанию: `EU_GDPR,UK_GDPR,US_CCPA`. Генератор сам выставит самый строгий `consentModel`, регион `dataResidency`, обработку сигнала `Sec-GPC: 1` для США и минимальный срок ответа на запрос пользователя (DSAR) в `config/privacy-policy.json`.
 
 ```bash
-# Пример: проект на английском и арабском (RTL включится автоматически)
-ai-scaffold --name dubai_bot --target ~/M8_Coding/dubai_bot --profiles python,docker --locales en,ar
+# Пример: проект на английском и арабском для ОАЭ (RTL + MENA + UAE_PDPL)
+ai-scaffold --name dubai_bot --target ~/M8_Coding/dubai_bot --profiles python,docker --locales en,ar --compliance UAE_PDPL
 ```
+
+> **Граница между кодом и юристами:** [`standards/PRIVACY.md`](../standards/PRIVACY.md) и `validate_privacy.py` обеспечивают технический уровень **Privacy by Design** (журнал согласий `consent_ledger`, эндпоинты экспорта и удаления данных, GPC, маскирование PII в логах и LLM, TTL). Тексты оферт/политик, договоры DPA с провайдерами и назначение DPO обязательно проверяются юристом под конкретный бизнес.
 
 ### Шаг 4. Публикация в GitHub
 ```bash
@@ -215,5 +219,6 @@ ai-upgrade --target ~/M8_Coding/my_app
 | `Hardcoded ... signature detected` | В коде обнаружен токен или приватный ключ | Вынесите секрет в `.env`, читайте через переменные окружения и при необходимости перевыпустите ключ |
 | `Dockerfile ... does not specify a non-root 'USER'` | Контейнер запускается от `root` (UID 0) | Добавьте `USER appuser` (UID 1000) в финальный стейдж `Dockerfile` |
 | `Table '...' created without 'ENABLE ROW LEVEL SECURITY'` | В SQL-миграции Supabase не включён RLS | Добавьте `ALTER TABLE <имя> ENABLE ROW LEVEL SECURITY;` и политики доступа |
+| `PRIVACY COMPLIANCE FAILED` | `config/privacy-policy.json` противоречит законам (напр. GDPR с `opt-out`) или PII пишется в лог | Приведите `config/privacy-policy.json` к `standards/PRIVACY.md`, замаскируйте PII в логах и проверьте `python3 scripts/validate_privacy.py` |
 | `pre-commit not found` или хуки не срабатывают | В проекте не активированы Git-хуки | Выполните `./scripts/install_hooks.sh` |
 | `No module named pytest` | В системном Python не установлены зависимости проекта | Создайте/активируйте `.venv` (`python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`) |

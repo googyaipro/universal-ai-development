@@ -57,7 +57,7 @@ print_en() {
 ================================================================================
 1. START A NEW PROJECT
    ai-scaffold --name my_app --target ~/M8_Coding/my_app --profiles python,docker
-   ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar
+   ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar --compliance UAE_PDPL
    ai-scaffold --name my_bot --target ~/M8_Coding/my_bot --template telegram-rag-bot
    (Profiles: python, typescript, docker, supabase, n8n — editable anytime)
 
@@ -65,6 +65,7 @@ print_en() {
    python3 scripts/sync_i18n.py --tag-untranslated   # Propagate en keys to locales
    python3 scripts/validate_i18n.py                  # Verify locale parity
    python3 scripts/security_check.py                 # Scan secrets, .env, RLS, Docker
+   python3 scripts/validate_privacy.py               # Verify GDPR/CCPA/PDPL/152-FZ
    python3 scripts/validate_project.py               # Run master quality gate
    pre-commit run --all-files                        # Run all pre-commit hooks
 
@@ -91,7 +92,7 @@ print_ru() {
 ================================================================================
 1. СТАРТ НОВОГО ПРОЕКТА
    ai-scaffold --name my_app --target ~/M8_Coding/my_app --profiles python,docker
-   ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar
+   ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar --compliance UAE_PDPL
    ai-scaffold --name my_bot --target ~/M8_Coding/my_bot --template telegram-rag-bot
    (Профили: python, typescript, docker, supabase, n8n — можно менять позже)
 
@@ -99,6 +100,7 @@ print_ru() {
    python3 scripts/sync_i18n.py --tag-untranslated   # Раскатать ключи из en
    python3 scripts/validate_i18n.py                  # Проверить переводы
    python3 scripts/security_check.py                 # Секреты, .env, RLS, Docker
+   python3 scripts/validate_privacy.py               # Приватность (GDPR/CCPA/152-ФЗ)
    python3 scripts/validate_project.py               # Главный гейт качества
    pre-commit run --all-files                        # Прогнать pre-commit хуки
 

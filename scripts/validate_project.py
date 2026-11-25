@@ -64,6 +64,7 @@ def validate_project() -> bool:
     active_profiles = profile.get("profiles", [])
     quality = profile.get("quality", {})
     localization = profile.get("localization", {})
+    privacy = profile.get("privacy", {})
 
     print(f"🔍 Validating project '{profile.get('project')}'")
     print(f"   Active profiles: {', '.join(active_profiles)}\n")
@@ -82,6 +83,16 @@ def validate_project() -> bool:
         security_script = ROOT / "scripts" / "security_check.py"
         if security_script.is_file():
             if not run_command([sys.executable, str(security_script)], "Security & secret scan"):
+                overall_success = False
+
+    # 3. Privacy & Data Compliance check
+    privacy_script = ROOT / "scripts" / "validate_privacy.py"
+    if privacy.get("enabled", (ROOT / "config" / "privacy-policy.json").is_file()):
+        if privacy_script.is_file():
+            if not run_command(
+                [sys.executable, str(privacy_script)],
+                "Privacy & data compliance check",
+            ):
                 overall_success = False
 
     # 3. Python profile checks

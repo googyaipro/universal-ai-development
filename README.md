@@ -100,10 +100,12 @@ universal-ai-development/
 │   ├── N8N.md                   # n8n workflow standards & idempotency
 │   ├── SUPABASE.md              # PostgreSQL migrations & RLS policies
 │   ├── GIT.md                   # Conventional Commits & branching
-│   └── GOOGLE_WORKSPACE.md      # Google Workspace MCP & gwscli standard
+│   ├── GOOGLE_WORKSPACE.md      # Google Workspace MCP & gwscli standard
+│   └── PRIVACY.md               # Multi-jurisdictional Privacy by Design
 │
 ├── config/
 │   ├── i18n-policy.json         # Localization policy configuration
+│   ├── privacy-policy.json      # Data privacy & jurisdiction policy
 │   └── project-profile.json     # Active technology profile selector
 │
 ├── docs/
@@ -126,6 +128,7 @@ universal-ai-development/
 │   ├── ai_help.sh               # Terminal 1-screen cheat sheet (ai-help)
 │   ├── sync_i18n.py             # Locale key synchronization helper
 │   ├── validate_i18n.py         # Locale key consistency validator (English default)
+│   ├── validate_privacy.py      # Privacy policy & PII log redaction validator
 │   ├── security_check.py        # Secret leak & TLS/RLS/Docker vulnerability scanner
 │   ├── validate_n8n.py          # n8n workflow JSON validator
 │   └── validate_project.py      # Master project profile orchestrator
@@ -164,13 +167,14 @@ ai-scaffold \
   --profiles python,docker
 ```
 
-### Custom Locales & RTL Support (e.g. English + Arabic)
+### Custom Locales, RTL & Privacy Compliance (e.g. EN + AR + UAE PDPL)
 ```bash
 ai-scaffold \
   --name dubai_bot \
   --target /path/to/dubai_bot \
   --profiles python,docker \
-  --locales en,ar
+  --locales en,ar \
+  --compliance UAE_PDPL
 ```
 
 ### Production Blueprint: `telegram-rag-bot` (Golden Reference)

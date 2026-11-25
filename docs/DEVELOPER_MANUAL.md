@@ -14,12 +14,13 @@ A practical, scenario-based reference ("Task -> Command") for everyday engineeri
 | :--- | :--- |
 | Show terminal cheat sheet | `ai-help` (English) / `ai-help --ru` (Russian) / `ai-help --prompts` |
 | Scaffold a new blank project | `ai-scaffold --name my_app --target ~/M8_Coding/my_app --profiles python,docker` |
-| Scaffold project with custom locales (e.g. EN + AR) | `ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar` |
+| Scaffold project with custom locales (e.g. EN + AR) | `ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar --compliance UAE_PDPL` |
 | Scaffold production Telegram RAG bot | `ai-scaffold --name my_bot --target ~/M8_Coding/my_bot --template telegram-rag-bot` |
 | Upgrade existing project to latest standards | `ai-upgrade --target ~/M8_Coding/my_app` |
 | Sync missing translation keys from `en` | `python3 scripts/sync_i18n.py --tag-untranslated` |
 | Validate all translation dictionaries | `python3 scripts/validate_i18n.py` |
 | Scan for secret leaks, `.env`, RLS, Docker `root` | `python3 scripts/security_check.py` |
+| Validate privacy policy & PII log redaction | `python3 scripts/validate_privacy.py` |
 | Run full project quality orchestrator | `python3 scripts/validate_project.py` |
 | Run all Git pre-commit hooks manually | `pre-commit run --all-files` |
 
@@ -53,14 +54,17 @@ Your initial `--profiles` choice is **not permanent** — it simply writes `conf
 - `blank` *(default)* — Clean repository with standards, AI rules, localization structure, quality scripts, pre-commit, and CI workflows.
 - `telegram-rag-bot` — Production-ready Wiki-First RAG Telegram bot (`aiogram 3.x`, Google GenAI SDK, voice/video perception, `/admin` panel, SQLite audit log, VPS scripts).
 
-### Step 3: Choose Languages (`--locales`)
+### Step 3: Choose Languages & Compliance (`--locales`, `--compliance`)
 - Omit `--locales` to use the **7-language baseline**: `en,de,fr,fi,ru,ka,el`.
 - Pass `--locales en,ar` (or `--locales en`) to restrict or customize languages. English (`en`) is always included as the mandatory default/fallback, and RTL languages (e.g., `ar`, `he`) are auto-populated in `rtlLocales`.
+- Pass `--compliance` with target privacy laws (`EU_GDPR, UK_GDPR, US_CCPA, UAE_PDPL, KSA_PDPL, RU_152FZ, CH_FADP, BR_LGPD, NONE`). Default: `EU_GDPR,UK_GDPR,US_CCPA`. The generator automatically picks the strictest `consentModel`, sets `dataResidency`, enables Global Privacy Control (`Sec-GPC: 1`) for California, and sets the shortest statutory DSAR SLA in `config/privacy-policy.json`.
 
 ```bash
-# Example: English + Arabic project (RTL auto-configured)
-ai-scaffold --name dubai_bot --target ~/M8_Coding/dubai_bot --profiles python,docker --locales en,ar
+# Example: English + Arabic project with UAE PDPL compliance (RTL + MENA auto-configured)
+ai-scaffold --name dubai_bot --target ~/M8_Coding/dubai_bot --profiles python,docker --locales en,ar --compliance UAE_PDPL
 ```
+
+> **Engineering vs. Legal Boundary:** `standards/PRIVACY.md` and `validate_privacy.py` enforce technical Privacy by Design (consent ledger, DSAR export/delete endpoints, GPC signals, PII log redaction, TTL retention). Legal Privacy Notices, vendor DPAs, and DPO filings must still be reviewed by qualified legal counsel.
 
 ### Step 4: Publish to GitHub
 ```bash
@@ -215,5 +219,6 @@ Full operational guide: [`templates/telegram-rag-bot/deploy/VPS_DEPLOYMENT_GUIDE
 | `Hardcoded ... signature detected` | API token or private key inside code/config | Remove secret, move to `.env` (read via env vars), and rotate the exposed key if needed |
 | `Dockerfile ... does not specify a non-root 'USER'` | Final stage runs as `root` (UID 0) | Add `USER appuser` (UID 1000) in the runtime stage of `Dockerfile` |
 | `Table '...' created without 'ENABLE ROW LEVEL SECURITY'` | Supabase SQL migration missing RLS | Add `ALTER TABLE <name> ENABLE ROW LEVEL SECURITY;` and appropriate policies |
+| `PRIVACY COMPLIANCE FAILED` | `config/privacy-policy.json` contradicts active laws (e.g., GDPR with `opt-out`) or raw PII logged | Align `config/privacy-policy.json` with `standards/PRIVACY.md`, mask/redact logged PII, re-run `python3 scripts/validate_privacy.py` |
 | `pre-commit not found` or hook missing | Git hooks not initialized in repo | Run `./scripts/install_hooks.sh` |
 | `No module named pytest` | System Python lacks project test packages | Create/activate project `.venv` (`python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`) |

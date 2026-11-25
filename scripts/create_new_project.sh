@@ -17,6 +17,7 @@ TARGET_DIR=""
 PROFILES="python,docker"
 TEMPLATE="blank"
 LOCALES="en,de,fr,fi,ru,ka,el"
+COMPLIANCE="EU_GDPR,UK_GDPR,US_CCPA"
 IS_UPGRADE=false
 
 print_usage() {
@@ -32,6 +33,8 @@ Options:
                         Available: blank, telegram-rag-bot
   -l, --locales LIST    Comma-separated UI locales (default: en,de,fr,fi,ru,ka,el)
                         'en' is always included as default/fallback; RTL locales (e.g. ar, he) auto-detected
+  -c, --compliance LIST Comma-separated privacy laws (default: EU_GDPR,UK_GDPR,US_CCPA)
+                        Supported: EU_GDPR, UK_GDPR, US_CCPA, UAE_PDPL, KSA_PDPL, RU_152FZ, CH_FADP, BR_LGPD, NONE
   -u, --upgrade         Upgrade an existing project to latest standards
   -h, --help            Show this help message and exit
 
@@ -39,8 +42,8 @@ Examples:
   # Scaffold standard blank project
   $(basename "$0") --name my_project --target /path/to/my_project --profiles python,docker
 
-  # Scaffold project with English and Arabic (RTL auto-configured)
-  $(basename "$0") --name dubai_bot --target /path/to/dubai_bot --profiles python,docker --locales en,ar
+  # Scaffold project with English, Arabic (RTL) and UAE PDPL compliance
+  $(basename "$0") --name dubai_bot --target /path/to/dubai_bot --profiles python,docker --locales en,ar --compliance UAE_PDPL
 
   # Scaffold full production-ready Wiki-first RAG Telegram bot
   $(basename "$0") --name clinic_bot --target /path/to/clinic_bot --template telegram-rag-bot
@@ -71,6 +74,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         -l|--locales)
             LOCALES="$2"
+            shift 2
+            ;;
+        -c|--compliance)
+            COMPLIANCE="$2"
             shift 2
             ;;
         -u|--upgrade)
@@ -111,6 +118,7 @@ echo "▶ Project Name: ${PROJECT_NAME}"
 echo "▶ Target Path:  ${TARGET_DIR}"
 echo "▶ Profiles:     ${PROFILES}"
 echo "▶ Locales:      ${LOCALES}"
+echo "▶ Compliance:   ${COMPLIANCE}"
 echo "▶ Template:     ${TEMPLATE}"
 echo "-----------------------------------------------------------------"
 
@@ -137,10 +145,10 @@ cp -r "${TEMPLATE_ROOT}/locales/." "${TARGET_DIR}/locales/"
 cp -r "${TEMPLATE_ROOT}/scripts/." "${TARGET_DIR}/scripts/"
 cp -r "${TEMPLATE_ROOT}/.github/." "${TARGET_DIR}/.github/"
 
-# Build custom i18n-policy.json and project-profile.json
-echo "▶ Configuring i18n-policy.json and project-profile.json..."
-NORMALIZED_LOCALES="$(
-TARGET_DIR="${TARGET_DIR}" PROJECT_NAME="${PROJECT_NAME}" RAW_PROFILES="${PROFILES}" RAW_LOCALES="${LOCALES}" python3 - <<'PY'
+# Build custom i18n-policy.json, privacy-policy.json, and project-profile.json
+echo "▶ Configuring i18n-policy.json, privacy-policy.json, and project-profile.json..."
+CONFIG_OUTPUT="$(
+TARGET_DIR="${TARGET_DIR}" PROJECT_NAME="${PROJECT_NAME}" RAW_PROFILES="${PROFILES}" RAW_LOCALES="${LOCALES}" RAW_COMPLIANCE="${COMPLIANCE}" python3 - <<'PY'
 import json
 import os
 import re
@@ -151,6 +159,7 @@ target_dir = Path(os.environ["TARGET_DIR"])
 project_name = os.environ["PROJECT_NAME"]
 raw_profiles = os.environ["RAW_PROFILES"]
 raw_locales = os.environ["RAW_LOCALES"]
+raw_compliance = os.environ["RAW_COMPLIANCE"]
 
 profiles = [p.strip() for p in raw_profiles.split(",") if p.strip()]
 if not profiles:
@@ -178,6 +187,86 @@ ui_display_codes = {code: special_display_codes.get(code, code.upper()) for code
 rtl_base_codes = {"ar", "he", "fa", "ur", "yi", "ps", "sd", "ug", "ckb", "dv"}
 rtl_locales = [code for code in locales if code.split("-")[0] in rtl_base_codes]
 
+valid_jurisdictions = {
+    "EU_GDPR",
+    "UK_GDPR",
+    "US_CCPA",
+    "UAE_PDPL",
+    "KSA_PDPL",
+    "RU_152FZ",
+    "CH_FADP",
+    "BR_LGPD",
+    "NONE",
+}
+jurisdictions: list[str] = []
+for item in raw_compliance.split(","):
+    code = item.strip().upper()
+    if not code:
+        continue
+    if code not in valid_jurisdictions:
+        print(
+            f"Error: Unknown compliance jurisdiction '{code}'. Supported: {sorted(valid_jurisdictions)}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    if code not in jurisdictions:
+        jurisdictions.append(code)
+
+if not jurisdictions:
+    jurisdictions = ["EU_GDPR", "UK_GDPR", "US_CCPA"]
+
+if "NONE" in jurisdictions and len(jurisdictions) > 1:
+    print("Error: 'NONE' cannot be combined with active regulatory jurisdictions.", file=sys.stderr)
+    sys.exit(1)
+
+active_jurisdictions = [j for j in jurisdictions if j != "NONE"]
+opt_in_laws = {"EU_GDPR", "UK_GDPR", "UAE_PDPL", "KSA_PDPL", "RU_152FZ", "BR_LGPD"}
+dsar_sla = {
+    "RU_152FZ": 10,
+    "BR_LGPD": 15,
+    "EU_GDPR": 30,
+    "UK_GDPR": 30,
+    "UAE_PDPL": 30,
+    "KSA_PDPL": 30,
+    "CH_FADP": 30,
+    "US_CCPA": 45,
+}
+single_residency = {
+    "EU_GDPR": "EU",
+    "UK_GDPR": "UK",
+    "US_CCPA": "US",
+    "UAE_PDPL": "MENA",
+    "KSA_PDPL": "MENA",
+    "RU_152FZ": "RU",
+    "CH_FADP": "CH",
+    "BR_LGPD": "BR",
+}
+
+if not active_jurisdictions:
+    data_residency = "GLOBAL"
+    consent_model = "opt-out"
+    honors_gpc = False
+    pii_redaction = False
+    dsar_required = False
+    dsar_max_days = 30
+else:
+    if "RU_152FZ" in active_jurisdictions:
+        data_residency = "RU" if len(active_jurisdictions) == 1 else "MULTI_WITH_RU"
+    elif all(j in ("UAE_PDPL", "KSA_PDPL") for j in active_jurisdictions):
+        data_residency = "MENA"
+    elif len(active_jurisdictions) == 1:
+        data_residency = single_residency[active_jurisdictions[0]]
+    elif "EU_GDPR" in active_jurisdictions:
+        data_residency = "EU"
+    else:
+        data_residency = "GLOBAL"
+
+    consent_model = "opt-in" if any(j in opt_in_laws for j in active_jurisdictions) else "opt-out"
+    honors_gpc = "US_CCPA" in active_jurisdictions
+    pii_redaction = True
+    dsar_required = True
+    dsar_max_days = min(dsar_sla[j] for j in active_jurisdictions)
+
 i18n_policy = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "defaultLocale": "en",
@@ -193,6 +282,26 @@ i18n_policy = {
     json.dumps(i18n_policy, indent=2) + "\n", encoding="utf-8"
 )
 
+privacy_policy = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "jurisdictions": jurisdictions,
+    "dataResidency": data_residency,
+    "consentModel": consent_model,
+    "honorsGlobalPrivacyControl": honors_gpc,
+    "piiRedactionBeforeAI": pii_redaction,
+    "dsarEndpointsRequired": dsar_required,
+    "dsarResponseMaxDays": dsar_max_days,
+    "retentionDays": {
+        "chatHistory": 90,
+        "auditLogs": 365,
+        "softDeleteGracePeriod": 30,
+    },
+    "dpoContact": "privacy@example.com",
+}
+(target_dir / "config" / "privacy-policy.json").write_text(
+    json.dumps(privacy_policy, indent=2) + "\n", encoding="utf-8"
+)
+
 project_profile = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "project": project_name,
@@ -202,6 +311,10 @@ project_profile = {
         "default": "en",
         "supported": locales,
         "policyFile": "config/i18n-policy.json",
+    },
+    "privacy": {
+        "enabled": True,
+        "policyFile": "config/privacy-policy.json",
     },
     "quality": {
         "pre_commit": True,
@@ -213,9 +326,11 @@ project_profile = {
     json.dumps(project_profile, indent=2) + "\n", encoding="utf-8"
 )
 
-print(", ".join(locales))
+print(", ".join(locales) + "|" + ", ".join(jurisdictions))
 PY
 )"
+NORMALIZED_LOCALES="${CONFIG_OUTPUT%%|*}"
+NORMALIZED_COMPLIANCE="${CONFIG_OUTPUT#*|}"
 
 # Handle Blueprint Templates
 if [[ "${TEMPLATE}" == "telegram-rag-bot" ]]; then
@@ -264,6 +379,7 @@ Autonomous AI application developed under the **Universal AI Development Standar
 - **AI Directives**: [\`GEMINI.md\`](./GEMINI.md) and [\`.agents/rules/\`](./.agents/rules/)
 - **Technology Standards**: [\`standards/\`](./standards/)
 - **Multilingual Support**: [\`locales/\`](./locales/) (${NORMALIZED_LOCALES} - default: en)
+- **Privacy & Compliance**: [\`config/privacy-policy.json\`](./config/privacy-policy.json) (${NORMALIZED_COMPLIANCE})
 - **Pre-Commit Enforcement**: [\`.pre-commit-config.yaml\`](./.pre-commit-config.yaml)
 
 ## Quick Start

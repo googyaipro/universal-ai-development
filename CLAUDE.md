@@ -42,6 +42,7 @@ All AI coding agents (including Claude Code, Gemini CLI, and Antigravity) are bo
 - **NEVER** disable TLS verification (`verify=False`, `--insecure`).
 - **NEVER** bypass Git pre-commit hooks using `--no-verify`.
 - **NEVER** call Google Workspace REST APIs directly from AI agents; always use official Google Workspace MCP servers or `gwscli` (see `standards/GOOGLE_WORKSPACE.md`).
+- **ALWAYS** enforce Privacy by Design according to `config/privacy-policy.json` and `standards/PRIVACY.md` (consent ledger, GPC, PII redaction, DSAR export/delete).
 - Always verify Row-Level Security (RLS) on all Supabase/PostgreSQL tables.
 
 ---
@@ -56,6 +57,9 @@ python3 scripts/validate_i18n.py
 
 # Security & secret scan
 python3 scripts/security_check.py
+
+# Privacy & data compliance check
+python3 scripts/validate_privacy.py
 
 # Run pre-commit hooks
 pre-commit run --all-files

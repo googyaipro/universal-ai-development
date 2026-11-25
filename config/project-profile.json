@@ -22,6 +22,10 @@
     ],
     "policyFile": "config/i18n-policy.json"
   },
+  "privacy": {
+    "enabled": true,
+    "policyFile": "config/privacy-policy.json"
+  },
   "quality": {
     "pre_commit": true,
     "tests_required": true,

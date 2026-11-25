@@ -30,6 +30,13 @@ repos:
         pass_filenames: false
         files: ^(locales/|config/i18n-policy\.json|scripts/validate_i18n\.py)
 
+      - id: privacy-compliance
+        name: Validate Privacy & Data Compliance Policy
+        entry: python3 scripts/validate_privacy.py
+        language: system
+        pass_filenames: false
+        files: ^(config/privacy-policy\.json|scripts/validate_privacy\.py)
+
       - id: n8n-workflow-check
         name: Validate n8n Workflows
         entry: python3 scripts/validate_n8n.py

@@ -20,6 +20,7 @@
   - Supabase: standards/SUPABASE.md (numbered migrations, mandatory RLS)
   - Git: standards/GIT.md (Conventional Commits, pre-commit enforcement)
   - Google Workspace: standards/GOOGLE_WORKSPACE.md (MCP servers & gwscli only for AI agents; no direct REST APIs)
+  - Privacy: standards/PRIVACY.md (config/privacy-policy.json — GDPR/UK GDPR/CCPA/PDPL/152-FZ, DSAR, consent ledger, PII redaction)
 
 # 4. Security & Quality Gates
 - Zero secret leaks: never commit .env, private keys, or API tokens.
