@@ -5,10 +5,11 @@
 - All code, comments, identifiers, docstrings, commits, and technical docs MUST be in English.
 - No non-English comments or variable names under any circumstances.
 
-# 2. Multilingual Policy (7 Locales)
-- User interface supports 7 locales: en (Default), de, fr, fi, ru, ka (GE), el (EL).
+# 2. Multilingual Policy (Config-Driven)
+- config/project-profile.json and config/i18n-policy.json are the single source of truth for active locales (default baseline: en, de, fr, fi, ru, ka [GE], el [EL]; customizable per project, e.g. en, ar).
 - Never hardcode user-facing text. Centralized dictionary files are stored in locales/<lang>/.
-- When adding UI text, synchronize across all 7 locales (use scripts/sync_i18n.py or validate_i18n.py).
+- When adding UI text, synchronize across all configured locales (use scripts/sync_i18n.py and validate_i18n.py).
+- For RTL locales listed in rtlLocales (e.g., ar, he), enforce dir="rtl" and CSS logical properties (margin-inline-*, Tailwind ms-*/me-*/ps-*/pe-*).
 
 # 3. Architecture & Modular Standards
 - Consult active profiles in config/project-profile.json before modifying code:

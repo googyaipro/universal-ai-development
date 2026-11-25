@@ -16,6 +16,7 @@ PROJECT_NAME=""
 TARGET_DIR=""
 PROFILES="python,docker"
 TEMPLATE="blank"
+LOCALES="en,de,fr,fi,ru,ka,el"
 IS_UPGRADE=false
 
 print_usage() {
@@ -29,12 +30,17 @@ Options:
                         Available: python, typescript, docker, n8n, supabase
   -m, --template NAME   Production blueprint preset (default: blank)
                         Available: blank, telegram-rag-bot
+  -l, --locales LIST    Comma-separated UI locales (default: en,de,fr,fi,ru,ka,el)
+                        'en' is always included as default/fallback; RTL locales (e.g. ar, he) auto-detected
   -u, --upgrade         Upgrade an existing project to latest standards
   -h, --help            Show this help message and exit
 
 Examples:
   # Scaffold standard blank project
   $(basename "$0") --name my_project --target /path/to/my_project --profiles python,docker
+
+  # Scaffold project with English and Arabic (RTL auto-configured)
+  $(basename "$0") --name dubai_bot --target /path/to/dubai_bot --profiles python,docker --locales en,ar
 
   # Scaffold full production-ready Wiki-first RAG Telegram bot
   $(basename "$0") --name clinic_bot --target /path/to/clinic_bot --template telegram-rag-bot
@@ -61,6 +67,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         -m|--template)
             TEMPLATE="$2"
+            shift 2
+            ;;
+        -l|--locales)
+            LOCALES="$2"
             shift 2
             ;;
         -u|--upgrade)
@@ -100,6 +110,7 @@ echo "================================================================="
 echo "▶ Project Name: ${PROJECT_NAME}"
 echo "▶ Target Path:  ${TARGET_DIR}"
 echo "▶ Profiles:     ${PROFILES}"
+echo "▶ Locales:      ${LOCALES}"
 echo "▶ Template:     ${TEMPLATE}"
 echo "-----------------------------------------------------------------"
 
@@ -125,50 +136,86 @@ cp -r "${TEMPLATE_ROOT}/standards/." "${TARGET_DIR}/standards/"
 cp -r "${TEMPLATE_ROOT}/locales/." "${TARGET_DIR}/locales/"
 cp -r "${TEMPLATE_ROOT}/scripts/." "${TARGET_DIR}/scripts/"
 cp -r "${TEMPLATE_ROOT}/.github/." "${TARGET_DIR}/.github/"
-cp "${TEMPLATE_ROOT}/config/i18n-policy.json" "${TARGET_DIR}/config/"
 
-# Build custom project-profile.json
-echo "▶ Configuring project-profile.json..."
-IFS=',' read -r -a PROFILE_ARRAY <<< "${PROFILES}"
-JSON_PROFILES="["
-FIRST=true
-for p in "${PROFILE_ARRAY[@]}"; do
-    clean_p="$(echo "$p" | xargs)"
-    if [ "$FIRST" = true ]; then
-        JSON_PROFILES="${JSON_PROFILES}\"${clean_p}\""
-        FIRST=false
-    else
-        JSON_PROFILES="${JSON_PROFILES}, \"${clean_p}\""
-    fi
-done
-JSON_PROFILES="${JSON_PROFILES}]"
+# Build custom i18n-policy.json and project-profile.json
+echo "▶ Configuring i18n-policy.json and project-profile.json..."
+NORMALIZED_LOCALES="$(
+TARGET_DIR="${TARGET_DIR}" PROJECT_NAME="${PROJECT_NAME}" RAW_PROFILES="${PROFILES}" RAW_LOCALES="${LOCALES}" python3 - <<'PY'
+import json
+import os
+import re
+import sys
+from pathlib import Path
 
-cat <<EOF > "${TARGET_DIR}/config/project-profile.json"
-{
-  "\$schema": "https://json-schema.org/draft/2020-12/schema",
-  "project": "${PROJECT_NAME}",
-  "profiles": ${JSON_PROFILES},
-  "localization": {
-    "enabled": true,
-    "default": "en",
-    "supported": [
-      "en",
-      "de",
-      "fr",
-      "fi",
-      "ru",
-      "ka",
-      "el"
-    ],
-    "policyFile": "config/i18n-policy.json"
-  },
-  "quality": {
-    "pre_commit": true,
-    "tests_required": true,
-    "security_checks": true
-  }
+target_dir = Path(os.environ["TARGET_DIR"])
+project_name = os.environ["PROJECT_NAME"]
+raw_profiles = os.environ["RAW_PROFILES"]
+raw_locales = os.environ["RAW_LOCALES"]
+
+profiles = [p.strip() for p in raw_profiles.split(",") if p.strip()]
+if not profiles:
+    profiles = ["python", "docker"]
+
+locale_pattern = re.compile(r"^[a-z]{2,3}(-[a-z0-9]{2,4})?$")
+locales: list[str] = []
+for item in raw_locales.split(","):
+    code = item.strip().lower()
+    if not code:
+        continue
+    if not locale_pattern.match(code):
+        print(f"Error: Invalid BCP 47 locale code '{code}'.", file=sys.stderr)
+        sys.exit(1)
+    if code not in locales:
+        locales.append(code)
+
+if "en" not in locales:
+    locales.insert(0, "en")
+    print("▶ Note: Added mandatory default/fallback locale 'en' to supported locales.", file=sys.stderr)
+
+special_display_codes = {"ka": "GE", "el": "EL"}
+ui_display_codes = {code: special_display_codes.get(code, code.upper()) for code in locales}
+
+rtl_base_codes = {"ar", "he", "fa", "ur", "yi", "ps", "sd", "ug", "ckb", "dv"}
+rtl_locales = [code for code in locales if code.split("-")[0] in rtl_base_codes]
+
+i18n_policy = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "defaultLocale": "en",
+    "supportedLocales": locales,
+    "uiDisplayCodes": ui_display_codes,
+    "rtlLocales": rtl_locales,
+    "localesDir": "locales",
+    "fallbackLocale": "en",
+    "requireAllTranslationKeys": True,
+    "disallowEmptyStrings": True,
 }
-EOF
+(target_dir / "config" / "i18n-policy.json").write_text(
+    json.dumps(i18n_policy, indent=2) + "\n", encoding="utf-8"
+)
+
+project_profile = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "project": project_name,
+    "profiles": profiles,
+    "localization": {
+        "enabled": True,
+        "default": "en",
+        "supported": locales,
+        "policyFile": "config/i18n-policy.json",
+    },
+    "quality": {
+        "pre_commit": True,
+        "tests_required": True,
+        "security_checks": True,
+    },
+}
+(target_dir / "config" / "project-profile.json").write_text(
+    json.dumps(project_profile, indent=2) + "\n", encoding="utf-8"
+)
+
+print(", ".join(locales))
+PY
+)"
 
 # Handle Blueprint Templates
 if [[ "${TEMPLATE}" == "telegram-rag-bot" ]]; then
@@ -216,7 +263,7 @@ Autonomous AI application developed under the **Universal AI Development Standar
 ## Quality & Standards
 - **AI Directives**: [\`GEMINI.md\`](./GEMINI.md) and [\`.agents/rules/\`](./.agents/rules/)
 - **Technology Standards**: [\`standards/\`](./standards/)
-- **Multilingual Support**: [\`locales/\`](./locales/) (en, de, fr, fi, ru, ka, el - default: en)
+- **Multilingual Support**: [\`locales/\`](./locales/) (${NORMALIZED_LOCALES} - default: en)
 - **Pre-Commit Enforcement**: [\`.pre-commit-config.yaml\`](./.pre-commit-config.yaml)
 
 ## Quick Start
@@ -234,6 +281,26 @@ fi
 
 # Ensure all scripts are executable
 chmod +x "${TARGET_DIR}/scripts/"*.sh "${TARGET_DIR}/scripts/"*.py
+
+# Finalize locales directory to match configured supportedLocales
+echo "▶ Finalizing locales (${NORMALIZED_LOCALES})..."
+TARGET_DIR="${TARGET_DIR}" python3 - <<'PY'
+import json
+import os
+import shutil
+from pathlib import Path
+
+target_dir = Path(os.environ["TARGET_DIR"])
+policy = json.loads((target_dir / "config" / "i18n-policy.json").read_text(encoding="utf-8"))
+supported = set(policy.get("supportedLocales", ["en"]))
+locales_dir = target_dir / "locales"
+
+if locales_dir.is_dir():
+    for entry in locales_dir.iterdir():
+        if entry.is_dir() and entry.name not in supported:
+            shutil.rmtree(entry)
+PY
+python3 "${TARGET_DIR}/scripts/sync_i18n.py" --tag-untranslated
 
 echo "▶ Initializing Git repository and activating pre-commit in destination..."
 (

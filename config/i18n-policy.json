@@ -19,6 +19,7 @@
     "ka": "GE",
     "el": "EL"
   },
+  "rtlLocales": [],
   "localesDir": "locales",
   "fallbackLocale": "en",
   "requireAllTranslationKeys": true,

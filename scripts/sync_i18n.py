@@ -2,8 +2,8 @@
 """Synchronize multilingual translation files across all supported locales.
 
 Reads the default locale (English 'en') and propagates missing keys to all
-supported locales (de, fr, fi, ru, ka, el), preserving existing translations
-and formatting.
+supported locales defined in config/i18n-policy.json, preserving existing
+translations and formatting.
 """
 
 from __future__ import annotations

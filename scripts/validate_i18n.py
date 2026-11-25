@@ -2,7 +2,7 @@
 """Validate multilingual translation files against the project i18n policy.
 
 Verifies:
-- Existence of all required locale directories (en, de, fr, fi, ru, ka).
+- Existence of all required locale directories defined in config/i18n-policy.json (default baseline: en, de, fr, fi, ru, ka, el).
 - Structural consistency and parity of keys across all locales.
 - Absence of missing or extraneous keys.
 - Absence of empty string translations.
@@ -182,7 +182,10 @@ def report(
         return False
 
     locales_list = f" ({', '.join(locales)})" if locales else ""
-    count_str = f"all {len(locales)} locales" if locales else "all locales"
+    if locales:
+        count_str = "1 locale" if len(locales) == 1 else f"all {len(locales)} locales"
+    else:
+        count_str = "all locales"
     print("✅ Translation validation passed.")
     print(f"All locale files are structurally consistent across {count_str}{locales_list}.")
     print(f"Mandatory default & fallback locale: '{default_locale}'.")

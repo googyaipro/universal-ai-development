@@ -17,16 +17,11 @@ All AI coding agents (including Claude Code, Gemini CLI, and Antigravity) are bo
 
 ---
 
-### 2. Multilingual UI Policy (7 Locales)
-- All user-facing strings must be localized across all 7 supported locales:
-  - `en` (English - **Mandatory Default & Fallback**)
-  - `de` (German)
-  - `fr` (French)
-  - `fi` (Finnish)
-  - `ru` (Russian)
-  - `ka` (Georgian, UI Tag: `GE`)
-  - `el` (Greek, UI Tag: `EL`)
+### 2. Multilingual UI Policy (Config-Driven)
+- `config/i18n-policy.json` is the **single source of truth** for active locales (`supportedLocales`, `defaultLocale`, `rtlLocales`).
+- Default baseline includes 7 locales: `en` (**Mandatory Default & Fallback**), `de`, `fr`, `fi`, `ru`, `ka` (`GE`), `el` (`EL`). Projects may customize `supportedLocales` (e.g., `["en", "ar"]` via `ai-scaffold --locales`).
 - Never hardcode user-facing strings in source components.
+- For RTL locales in `rtlLocales` (e.g., Arabic `ar`), set `<html dir="rtl" lang="...">` and use CSS logical properties (`ms-*`, `pe-*`, `margin-inline-*`).
 - Run `python3 scripts/validate_i18n.py` or `python3 scripts/sync_i18n.py` whenever UI strings change.
 
 ---
@@ -35,7 +30,7 @@ All AI coding agents (including Claude Code, Gemini CLI, and Antigravity) are bo
 1. **ANALYZE**: Inspect existing structure and active profile in `config/project-profile.json`.
 2. **PLAN**: Identify affected files, dependencies, and risks before writing code.
 3. **IMPLEMENT**: Write focused, modular, strongly-typed code following `standards/`.
-4. **LOCALIZE**: Add or update keys across all 7 language dictionaries in `locales/`.
+4. **LOCALIZE**: Add or update keys across all language dictionaries configured in `config/i18n-policy.json`.
 5. **VALIDATE**: Run `python3 scripts/validate_project.py` and test suites.
 6. **REVIEW**: Inspect git diff for regressions, leaks, or formatting flaws.
 7. **REPORT**: Provide a concise summary in the conversational language.

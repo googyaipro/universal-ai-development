@@ -51,9 +51,9 @@ Governed dynamically by `config/project-profile.json`:
 
 ---
 
-## 3. Multilingual Policy (7 Locales)
+## 3. Multilingual Policy (Config-Driven; Default: 7 Locales)
 
-All user-facing text is localized across 7 mandatory locales. English is the mandatory default and fallback:
+`config/i18n-policy.json` is the **single source of truth** for active project locales (`supportedLocales`, `defaultLocale`, `rtlLocales`). By default, new projects include 7 baseline locales (customizable per project via `ai-scaffold --locales`, with automatic RTL detection in `rtlLocales` for languages like Arabic `ar` or Hebrew `he`). English (`en`) is always the mandatory default and fallback:
 
 | Language | Directory / BCP 47 Code | UI Display Code | Default |
 | :--- | :--- | :--- | :--- |
@@ -154,6 +154,15 @@ ai-scaffold \
   --name my_new_app \
   --target /path/to/my_new_app \
   --profiles python,docker
+```
+
+### Custom Locales & RTL Support (e.g. English + Arabic)
+```bash
+ai-scaffold \
+  --name dubai_bot \
+  --target /path/to/dubai_bot \
+  --profiles python,docker \
+  --locales en,ar
 ```
 
 ### Production Blueprint: `telegram-rag-bot` (Golden Reference)

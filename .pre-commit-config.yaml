@@ -24,7 +24,7 @@ repos:
         types_or: [python, javascript, ts, tsx, shell, sql, json, yaml]
 
       - id: i18n-consistency
-        name: Validate Multilingual Translations (7 Locales)
+        name: Validate Multilingual Translations (i18n Policy)
         entry: python3 scripts/validate_i18n.py
         language: system
         pass_filenames: false

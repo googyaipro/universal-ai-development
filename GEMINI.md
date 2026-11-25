@@ -47,7 +47,9 @@ All code must be understandable to an international, English-speaking developmen
 
 ### 3. MULTILINGUAL APPLICATION POLICY
 
-The application must support seven interface languages:
+`config/i18n-policy.json` is the **single source of truth** for active locales (`supportedLocales`, `defaultLocale`, `rtlLocales`).
+
+By default, the framework baseline includes seven interface languages:
 
 | Language | Locale | Default |
 |---|---|---|
@@ -58,6 +60,8 @@ The application must support seven interface languages:
 | Russian | ru | NO |
 | Georgian | ka | NO |
 | Greek | el | NO |
+
+Projects may override `supportedLocales` in `config/i18n-policy.json` (and `localization.supported` in `config/project-profile.json`) — for example `["en", "ar"]` or `["en"]` via `ai-scaffold --locales` — to match project requirements.
 
 English (en) is the mandatory default language and fallback locale.
 
@@ -78,7 +82,7 @@ This includes:
 
 Use a centralized i18n architecture.
 
-Every new translation key must be added to all seven language dictionaries.
+Every new translation key must be added to all language dictionaries configured in `config/i18n-policy.json`.
 
 Never remove or rename existing translation keys without checking their usage throughout the project.
 
@@ -93,9 +97,14 @@ Preserve:
 - Context.
 - Technical terminology.
 - Variable interpolation.
-- Pluralization.
+- Pluralization (including complex multi-form rules such as Arabic's 6 plural forms).
 - Date and time formatting.
 - Currency and number formatting.
+
+For RTL locales listed in `rtlLocales` inside `config/i18n-policy.json` (e.g., Arabic `ar`, Hebrew `he`):
+- Dynamically set `<html dir="rtl" lang="...">` in web frontends.
+- Use CSS logical properties (`margin-inline-start`, `padding-inline-end`, or Tailwind `ms-*`, `me-*`, `ps-*`, `pe-*`) instead of physical `left`/`right`.
+- Verify BiDi rendering clarity where Latin placeholders, commands (e.g., `/start`), or `{variables}` appear inside RTL text.
 
 Use the English translation as the fallback when a translation is missing.
 
@@ -224,7 +233,7 @@ PHASE 3 — IMPLEMENT
 Make focused changes following all project standards.
 
 PHASE 4 — LOCALIZE
-Add or update all seven language dictionaries. English (en) remains the reference default.
+Add or update all language dictionaries configured in `config/i18n-policy.json`. English (en) remains the reference default.
 
 PHASE 5 — VALIDATE
 Run formatting, static analysis, localization checks, and tests.
@@ -255,12 +264,12 @@ Never silently ignore mandatory project requirements.
 
 ONE CODEBASE.
 ONE TECHNICAL LANGUAGE.
-SEVEN USER INTERFACE LANGUAGES.
+CONFIGURABLE MULTILINGUAL UI (DEFAULT: EN).
 AUTOMATED QUALITY CONTROL.
 
 Development language: English.
 Technical documentation: English.
-User interface: EN, DE, FR, FI, RU, GE, EL.
+User interface: Configured via `config/i18n-policy.json` (default baseline: EN, DE, FR, FI, RU, GE, EL; supports custom and RTL locales such as AR).
 Default interface language: English (en).
 Internal Georgian locale: ka.
 Internal Greek locale: el.
