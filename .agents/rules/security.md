@@ -30,3 +30,6 @@ Mandatory security guardrails for all AI agent actions across backend, frontend,
 
 6. **Resilience & Idempotency**:
    - Asynchronous and automation workflows (e.g., n8n, worker queues) must use Two-Phase Intent (`IN_FLIGHT` -> `COMMITTED`) and Pre-Flight Reconciliation to prevent duplicate executions after crashes.
+
+7. **Google Workspace Agent Gateways (MCP & gwscli)**:
+   - AI agents interacting with Google Workspace (Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat, Tasks) MUST route through official Google Workspace MCP servers or `gwscli` instead of direct REST APIs (enforced Feb 1, 2027), with HITL confirmation for mutating actions and strict DLP compliance (see `standards/GOOGLE_WORKSPACE.md`).

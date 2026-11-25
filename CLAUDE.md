@@ -46,6 +46,7 @@ All AI coding agents (including Claude Code, Gemini CLI, and Antigravity) are bo
 - **NEVER** commit secrets, private keys, API keys, or `.env` credential files.
 - **NEVER** disable TLS verification (`verify=False`, `--insecure`).
 - **NEVER** bypass Git pre-commit hooks using `--no-verify`.
+- **NEVER** call Google Workspace REST APIs directly from AI agents; always use official Google Workspace MCP servers or `gwscli` (see `standards/GOOGLE_WORKSPACE.md`).
 - Always verify Row-Level Security (RLS) on all Supabase/PostgreSQL tables.
 
 ---

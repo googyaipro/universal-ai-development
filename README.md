@@ -41,13 +41,13 @@ Governed dynamically by `config/project-profile.json`:
 ### Profile A: Full Stack Development
 - **Backend**: Python 3.12+, FastAPI, Pydantic v2, Ruff, Mypy strict, Pytest.
 - **Frontend**: TypeScript, React, Vite, ESLint, Prettier.
-- **Localization**: Centralized i18n dictionary system with 6 supported languages.
+- **Localization**: Centralized i18n dictionary system with 7 supported languages.
 
 ### Profile B: Automation & AI Infrastructure
 - **Containers**: Docker, Docker Compose, unprivileged users, minimal base images, Hadolint.
 - **Automation**: n8n workflows with credential isolation and English node naming.
 - **Database**: Supabase, PostgreSQL, numbered migrations, mandatory Row Level Security (RLS).
-- **AI Integrations**: Google GenAI SDK (`gemini-3.8-flash`, `gemini-4-argon`), MCP tools.
+- **AI Integrations**: Google GenAI SDK (`gemini-3.8-flash`, `gemini-4-argon`), MCP tools, Google Workspace MCP & `gwscli`.
 
 ---
 
@@ -75,6 +75,8 @@ All user-facing text is localized across 7 mandatory locales. English is the man
 universal-ai-development/
 │
 ├── GEMINI.md                    # Master AI standard (Gemini CLI & Antigravity)
+├── CLAUDE.md                    # Claude Code AI standard directive
+├── .cursorrules                 # Cursor AI agent rules
 ├── README.md                    # Framework documentation
 ├── CONTRIBUTING.md              # Contribution guidelines
 ├── .pre-commit-config.yaml      # Git pre-commit configuration
@@ -95,7 +97,8 @@ universal-ai-development/
 │   ├── DOCKER.md                # Docker, Compose & Container hardening
 │   ├── N8N.md                   # n8n workflow standards & idempotency
 │   ├── SUPABASE.md              # PostgreSQL migrations & RLS policies
-│   └── GIT.md                   # Conventional Commits & branching
+│   ├── GIT.md                   # Conventional Commits & branching
+│   └── GOOGLE_WORKSPACE.md      # Google Workspace MCP & gwscli standard
 │
 ├── config/
 │   ├── i18n-policy.json         # Localization policy configuration
@@ -112,8 +115,11 @@ universal-ai-development/
 │
 ├── scripts/
 │   ├── install_hooks.sh         # One-step Git & pre-commit setup script
+│   ├── create_new_project.sh    # Project scaffolder CLI (ai-scaffold)
+│   ├── upgrade_project.sh       # Downstream project upgrader (ai-upgrade)
+│   ├── sync_i18n.py             # 7-locale key synchronization helper
 │   ├── validate_i18n.py         # 7-locale key consistency validator (English default)
-│   ├── security_check.py        # Secret leak & TLS/RLS vulnerability scanner
+│   ├── security_check.py        # Secret leak & TLS/RLS/Docker vulnerability scanner
 │   ├── validate_n8n.py          # n8n workflow JSON validator
 │   └── validate_project.py      # Master project profile orchestrator
 │

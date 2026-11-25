@@ -10,6 +10,8 @@
 - **Two-Phase Intent & Idempotency**:
   - Implement idempotency keys for external API mutations to prevent duplicate side-effects on replay.
   - State progression must follow Two-Phase Intent (`IN_FLIGHT` recorded before external call -> `COMMITTED` after positive response).
+- **Google Workspace AI Integrations**:
+  - Any AI/LLM agent node accessing Google Workspace (Gmail, Drive, Docs, Sheets, Calendar, Chat, Tasks) MUST route through official Google Workspace MCP servers or `gwscli` rather than direct REST API endpoints (see `standards/GOOGLE_WORKSPACE.md`).
 
 ## 2. Error Handling & Monitoring
 - **Error Trigger Nodes**:
