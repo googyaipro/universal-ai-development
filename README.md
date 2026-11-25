@@ -1,7 +1,9 @@
 # Universal AI Development Framework
 
-> **One Codebase · One Technical Language · Seven Interface Languages (Default: EN) · Automated Quality Control**
+> **One Codebase · One Technical Language · Configurable Multilingual UI (Default: EN) · Automated Quality Control**
 > Unified engineering standard and quality gates for **Gemini CLI** and **Google Antigravity**.
+>
+> **Developer Playbook & Cheat Sheet:** [English (`docs/DEVELOPER_MANUAL.md`)](docs/DEVELOPER_MANUAL.md) · [Русский (`docs/DEVELOPER_MANUAL_RU.md`)](docs/DEVELOPER_MANUAL_RU.md) · Terminal: `ai-help` / `ai-help --ru`
 
 ---
 
@@ -104,6 +106,10 @@ universal-ai-development/
 │   ├── i18n-policy.json         # Localization policy configuration
 │   └── project-profile.json     # Active technology profile selector
 │
+├── docs/
+│   ├── DEVELOPER_MANUAL.md      # Scenario-based Developer Playbook (EN)
+│   └── DEVELOPER_MANUAL_RU.md   # Scenario-based Developer Playbook (RU)
+│
 ├── locales/                     # Centralized localization dictionaries
 │   ├── en/                      # English (Default)
 │   ├── de/                      # German
@@ -117,8 +123,9 @@ universal-ai-development/
 │   ├── install_hooks.sh         # One-step Git & pre-commit setup script
 │   ├── create_new_project.sh    # Project scaffolder CLI (ai-scaffold)
 │   ├── upgrade_project.sh       # Downstream project upgrader (ai-upgrade)
-│   ├── sync_i18n.py             # 7-locale key synchronization helper
-│   ├── validate_i18n.py         # 7-locale key consistency validator (English default)
+│   ├── ai_help.sh               # Terminal 1-screen cheat sheet (ai-help)
+│   ├── sync_i18n.py             # Locale key synchronization helper
+│   ├── validate_i18n.py         # Locale key consistency validator (English default)
 │   ├── security_check.py        # Secret leak & TLS/RLS/Docker vulnerability scanner
 │   ├── validate_n8n.py          # n8n workflow JSON validator
 │   └── validate_project.py      # Master project profile orchestrator
@@ -146,6 +153,7 @@ The framework includes a standalone CLI generator ([`scripts/create_new_project.
 # Link commands into ~/.local/bin (already in PATH)
 ln -sf $(pwd)/scripts/create_new_project.sh ~/.local/bin/ai-scaffold
 ln -sf $(pwd)/scripts/upgrade_project.sh ~/.local/bin/ai-upgrade
+ln -sf $(pwd)/scripts/ai_help.sh ~/.local/bin/ai-help
 ```
 
 ### Blank Project (Standard Quality Gates Only)
