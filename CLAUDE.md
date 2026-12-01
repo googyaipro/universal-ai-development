@@ -44,6 +44,7 @@ All AI coding agents (including Claude Code, Gemini CLI, and Antigravity) are bo
 - **NEVER** call Google Workspace REST APIs directly from AI agents; always use official Google Workspace MCP servers or `gwscli` (see `standards/GOOGLE_WORKSPACE.md`).
 - **ALWAYS** enforce Privacy by Design according to `config/privacy-policy.json` and `standards/PRIVACY.md` (consent ledger, GPC, PII redaction, DSAR export/delete).
 - **ALWAYS** follow `standards/PAYMENTS.md` for billing: zero raw card handling (PCI-DSS SAQ A), integer minor units, verified webhooks with idempotency, Telegram Stars for digital bot goods, and anonymized financial ledger retention.
+- **ALWAYS** follow `standards/SECURITY_APPSEC.md`: prevent CSV/Excel injection, Prototype Pollution, SQLi, XSS/weak CSP, SSRF, and unpinned/conflicting dependencies (`validate_appsec.py`, `validate_dependencies.py`).
 - Always verify Row-Level Security (RLS) on all Supabase/PostgreSQL tables.
 
 ---
@@ -61,6 +62,10 @@ python3 scripts/security_check.py
 
 # Privacy & data compliance check
 python3 scripts/validate_privacy.py
+
+# AppSec & dependency compatibility checks
+python3 scripts/validate_appsec.py
+python3 scripts/validate_dependencies.py
 
 # Run pre-commit hooks
 pre-commit run --all-files

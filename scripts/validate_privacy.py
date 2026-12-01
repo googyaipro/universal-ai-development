@@ -71,7 +71,7 @@ IGNORE_DIRS = {
 CODE_EXTENSIONS = {".py", ".ts", ".tsx", ".js", ".jsx"}
 
 RAW_PII_LOG_PATTERN = re.compile(
-    r"\b(?:logger\.(?:debug|info|warning|error|critical|exception)|logging\.(?:debug|info|warning|error|critical|exception)|console\.(?:log|info|warn|error))\s*\([^\n]*\b(?:user_email|raw_email|phone_number|passport_number|ssn|credit_card|card_number|bank_account)\b",
+    r"\b(?:logger\.(?:debug|info|warning|error|critical|exception)|logging\.(?:debug|info|warning|error|critical|exception)|console\.(?:log|info|warn|error)|print)\s*\([^\n]*(?:\buser\.(?:email|phone)\b|\b(?:user_email|raw_email|phone_number|passport_number|ssn|credit_card|card_number|bank_account|authorization|access_token|refresh_token|iban|cvv|tax_id|birth_date|date_of_birth|national_id)\b)",
     re.IGNORECASE,
 )
 

@@ -95,6 +95,24 @@ def validate_project() -> bool:
             ):
                 overall_success = False
 
+    # 4. AppSec & OWASP Vulnerability scan
+    appsec_script = ROOT / "scripts" / "validate_appsec.py"
+    if quality.get("security_checks", True) and appsec_script.is_file():
+        if not run_command(
+            [sys.executable, str(appsec_script)],
+            "AppSec & OWASP vulnerability scan",
+        ):
+            overall_success = False
+
+    # 5. Module Security & Dependency Compatibility check
+    deps_script = ROOT / "scripts" / "validate_dependencies.py"
+    if quality.get("security_checks", True) and deps_script.is_file():
+        if not run_command(
+            [sys.executable, str(deps_script)],
+            "Module security & dependency compatibility check",
+        ):
+            overall_success = False
+
     # 3. Python profile checks
     if "python" in active_profiles:
         print("▶️  Checking Python syntax across codebase...")

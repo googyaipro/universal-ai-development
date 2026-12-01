@@ -21,6 +21,8 @@ A practical, scenario-based reference ("Task -> Command") for everyday engineeri
 | Validate all translation dictionaries | `python3 scripts/validate_i18n.py` |
 | Scan for secret leaks, `.env`, RLS, Docker `root` | `python3 scripts/security_check.py` |
 | Validate privacy policy & PII log redaction | `python3 scripts/validate_privacy.py` |
+| Scan for AppSec / OWASP vulnerabilities (CSV, XSS, SQLi, Prototype Pollution) | `python3 scripts/validate_appsec.py` |
+| Check new module pinning & dependency compatibility | `python3 scripts/validate_dependencies.py` |
 | Run full project quality orchestrator | `python3 scripts/validate_project.py` |
 | Run all Git pre-commit hooks manually | `pre-commit run --all-files` |
 
@@ -224,5 +226,7 @@ Full operational guide: [`templates/telegram-rag-bot/deploy/VPS_DEPLOYMENT_GUIDE
 | `Dockerfile ... does not specify a non-root 'USER'` | Final stage runs as `root` (UID 0) | Add `USER appuser` (UID 1000) in the runtime stage of `Dockerfile` |
 | `Table '...' created without 'ENABLE ROW LEVEL SECURITY'` | Supabase SQL migration missing RLS | Add `ALTER TABLE <name> ENABLE ROW LEVEL SECURITY;` and appropriate policies |
 | `PRIVACY COMPLIANCE FAILED` | `config/privacy-policy.json` contradicts active laws (e.g., GDPR with `opt-out`) or raw PII logged | Align `config/privacy-policy.json` with `standards/PRIVACY.md`, mask/redact logged PII, re-run `python3 scripts/validate_privacy.py` |
+| `APPSEC VULNERABILITIES DETECTED` | Unsafe SQL, XSS/weak CSP, Prototype Pollution, unsanitized CSV writer, `shell=True`, or Zero-Trust CORS/JWT | Follow `standards/SECURITY_APPSEC.md` (parameterize SQL, add `sanitize_csv_cell()`, fix CSP, or annotate intentional exception with `# appsec-ignore: <reason>`) |
+| `DEPENDENCY & MODULE COMPATIBILITY FAILED` | Unpinned package, duplicate requirement, deprecated module (`pycrypto`), or `:latest` Docker image | Pin explicit version constraints, deduplicate manifests, migrate deprecated packages, and re-run `python3 scripts/validate_dependencies.py` |
 | `pre-commit not found` or hook missing | Git hooks not initialized in repo | Run `./scripts/install_hooks.sh` |
 | `No module named pytest` | System Python lacks project test packages | Create/activate project `.venv` (`python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`) |

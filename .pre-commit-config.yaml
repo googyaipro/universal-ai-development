@@ -23,6 +23,20 @@ repos:
         pass_filenames: true
         types_or: [python, javascript, ts, tsx, shell, sql, json, yaml]
 
+      - id: appsec-sast
+        name: AppSec & OWASP Vulnerability Scanner
+        entry: python3 scripts/validate_appsec.py
+        language: system
+        pass_filenames: true
+        types_or: [python, javascript, ts, tsx, html]
+
+      - id: dependency-compatibility
+        name: Module Security & Dependency Compatibility
+        entry: python3 scripts/validate_dependencies.py
+        language: system
+        pass_filenames: false
+        files: (requirements.*\.txt|package\.json|Dockerfile.*)$
+
       - id: i18n-consistency
         name: Validate Multilingual Translations (i18n Policy)
         entry: python3 scripts/validate_i18n.py

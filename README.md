@@ -102,7 +102,8 @@ universal-ai-development/
 │   ├── GIT.md                   # Conventional Commits & branching
 │   ├── GOOGLE_WORKSPACE.md      # Google Workspace MCP & gwscli standard
 │   ├── PRIVACY.md               # Multi-jurisdictional Privacy by Design
-│   └── PAYMENTS.md              # Payment processing, PCI-DSS SAQ A & webhooks
+│   ├── PAYMENTS.md              # Payment processing, PCI-DSS SAQ A & webhooks
+│   └── SECURITY_APPSEC.md       # AppSec, OWASP, Zero-Trust & supply-chain
 │
 ├── config/
 │   ├── i18n-policy.json         # Localization policy configuration
@@ -130,6 +131,8 @@ universal-ai-development/
 │   ├── sync_i18n.py             # Locale key synchronization helper
 │   ├── validate_i18n.py         # Locale key consistency validator (English default)
 │   ├── validate_privacy.py      # Privacy policy & PII log redaction validator
+│   ├── validate_appsec.py       # AppSec & OWASP vulnerability SAST scanner
+│   ├── validate_dependencies.py # Module pinning & dependency compatibility gate
 │   ├── security_check.py        # Secret leak & TLS/RLS/Docker vulnerability scanner
 │   ├── validate_n8n.py          # n8n workflow JSON validator
 │   └── validate_project.py      # Master project profile orchestrator

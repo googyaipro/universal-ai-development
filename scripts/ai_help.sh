@@ -66,6 +66,8 @@ print_en() {
    python3 scripts/validate_i18n.py                  # Verify locale parity
    python3 scripts/security_check.py                 # Scan secrets, .env, RLS, Docker
    python3 scripts/validate_privacy.py               # Verify GDPR/CCPA/PDPL/152-FZ
+   python3 scripts/validate_appsec.py                # Scan CSV/SQLi/XSS/Proto/Zero-Trust
+   python3 scripts/validate_dependencies.py          # Verify modules & version pinning
    python3 scripts/validate_project.py               # Run master quality gate
    pre-commit run --all-files                        # Run all pre-commit hooks
 
@@ -101,6 +103,8 @@ print_ru() {
    python3 scripts/validate_i18n.py                  # Проверить переводы
    python3 scripts/security_check.py                 # Секреты, .env, RLS, Docker
    python3 scripts/validate_privacy.py               # Приватность (GDPR/CCPA/152-ФЗ)
+   python3 scripts/validate_appsec.py                # Уязвимости (CSV/SQLi/XSS/Zero-Trust)
+   python3 scripts/validate_dependencies.py          # Новые модули и совместимость
    python3 scripts/validate_project.py               # Главный гейт качества
    pre-commit run --all-files                        # Прогнать pre-commit хуки
 

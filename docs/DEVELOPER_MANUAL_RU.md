@@ -21,6 +21,8 @@
 | Проверить паритет всех словарей переводов | `python3 scripts/validate_i18n.py` |
 | Проверить утечки ключей, `.env`, RLS, Docker `root` | `python3 scripts/security_check.py` |
 | Проверить политику приватности и утечки PII в логах | `python3 scripts/validate_privacy.py` |
+| Проверить код на уязвимости (CSV, Prototype Pollution, SQLi, XSS, CSP, Zero-Trust) | `python3 scripts/validate_appsec.py` |
+| Проверить новые модули, пиннинг версий и совместимость зависимостей | `python3 scripts/validate_dependencies.py` |
 | Запустить общую проверку проекта | `python3 scripts/validate_project.py` |
 | Прогнать все `pre-commit` хуки вручную | `pre-commit run --all-files` |
 
@@ -224,5 +226,7 @@ ai-upgrade --target ~/M8_Coding/my_app
 | `Dockerfile ... does not specify a non-root 'USER'` | Контейнер запускается от `root` (UID 0) | Добавьте `USER appuser` (UID 1000) в финальный стейдж `Dockerfile` |
 | `Table '...' created without 'ENABLE ROW LEVEL SECURITY'` | В SQL-миграции Supabase не включён RLS | Добавьте `ALTER TABLE <имя> ENABLE ROW LEVEL SECURITY;` и политики доступа |
 | `PRIVACY COMPLIANCE FAILED` | `config/privacy-policy.json` противоречит законам (напр. GDPR с `opt-out`) или PII пишется в лог | Приведите `config/privacy-policy.json` к `standards/PRIVACY.md`, замаскируйте PII в логах и проверьте `python3 scripts/validate_privacy.py` |
+| `APPSEC VULNERABILITIES DETECTED` | Опасный SQL, XSS/слабый CSP, Prototype Pollution, несанитизированный CSV, `shell=True` или Zero-Trust CORS/JWT | Исправьте по `standards/SECURITY_APPSEC.md` (параметризация SQL, `sanitize_csv_cell()`, строгий CSP или `# appsec-ignore: <причина>`) |
+| `DEPENDENCY & MODULE COMPATIBILITY FAILED` | Пакет без версии, дубликат в `requirements.txt`, устаревший модуль (`pycrypto`) или `:latest` в Docker | Зафиксируйте версию, уберите дубликаты, замените устаревший пакет и запустите `python3 scripts/validate_dependencies.py` |
 | `pre-commit not found` или хуки не срабатывают | В проекте не активированы Git-хуки | Выполните `./scripts/install_hooks.sh` |
 | `No module named pytest` | В системном Python не установлены зависимости проекта | Создайте/активируйте `.venv` (`python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`) |

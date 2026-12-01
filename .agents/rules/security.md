@@ -37,3 +37,6 @@ Mandatory security guardrails for all AI agent actions across backend, frontend,
 
 8. **Payment Processing & PCI-DSS SAQ A**:
    - Follow `standards/PAYMENTS.md`: zero raw card handling (Hosted Checkout / Elements / Telegram Invoices only), monetary values strictly in integer minor units, Webhook-First fulfillment with verified signatures and `idempotency_key` deduplication, and GDPR-safe PII anonymization (never row deletion) of financial ledgers.
+
+9. **AppSec, OWASP Defense & Supply-Chain Compatibility**:
+   - Follow `standards/SECURITY_APPSEC.md`: sanitize CSV/Excel cells (`sanitize_csv_cell()`), prevent Prototype Pollution (`Object.create(null)` / `Map`), enforce parameterized SQL, strict CSP & XSS escaping, ban `shell=True`/`pickle`/`yaml.load`, enforce Zero-Trust CORS/JWT, pin all module versions without duplicates or deprecated packages, and verify with `validate_appsec.py` and `validate_dependencies.py`.

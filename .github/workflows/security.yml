@@ -22,3 +22,26 @@ jobs:
 
       - name: Run Secret & Security Scanner
         run: python3 scripts/security_check.py
+
+      - name: Run AppSec & OWASP Vulnerability Scanner
+        run: python3 scripts/validate_appsec.py
+
+      - name: Run Privacy & PII Compliance Scanner
+        run: python3 scripts/validate_privacy.py
+
+      - name: Run Module Security & Dependency Compatibility Gate
+        run: python3 scripts/validate_dependencies.py
+
+      - name: Run Conditional CVE & Compatibility Audit (Python / Node)
+        run: |
+          if [ -f "requirements.txt" ]; then
+            python -m pip install --upgrade pip pip-audit
+            pip install -r requirements.txt
+            python -m pip check
+            pip-audit -r requirements.txt
+          fi
+          if [ -f "package-lock.json" ]; then
+            npm ci
+            npm ls --all
+            npm audit --audit-level=high
+          fi
