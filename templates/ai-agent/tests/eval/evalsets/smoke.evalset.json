@@ -1,0 +1,42 @@
+{
+  "eval_set_id": "smoke_evalset",
+  "name": "ADK Agent Smoke Evaluation Set",
+  "description": "Verifies core tool trajectory and grounded response behavior.",
+  "eval_cases": [
+    {
+      "eval_id": "check_billing_service_status",
+      "conversation": [
+        {
+          "invocation_id": "inv_1",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Check the status of the billing service."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The billing service is currently operational and responding normally."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_service_status",
+                "args": {
+                  "service_name": "billing"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ]
+    }
+  ]
+}

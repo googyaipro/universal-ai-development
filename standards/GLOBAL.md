@@ -20,7 +20,7 @@ The AI agent operates autonomously within approved task boundaries:
 A task is considered complete only when:
 1. All changes conform to active profile standards in `standards/`.
 2. New user-facing strings are fully synchronized across all locales configured in `config/i18n-policy.json` (with `en` as default).
-3. Automated validations (`validate_project.py`, `validate_i18n.py`, `security_check.py`, `validate_privacy.py`, `validate_appsec.py`, `validate_dependencies.py`) pass without warnings or errors.
+3. Automated validations (`validate_project.py`, `validate_i18n.py`, `security_check.py`, `validate_privacy.py`, `validate_appsec.py`, `validate_dependencies.py`, and `validate_adk.py` for ADK projects) pass without warnings or errors.
 4. Relevant unit and integration tests are executed and pass.
 5. All staged changes pass Git pre-commit hooks cleanly.
 6. A concise report in the conversational language is presented to the user.

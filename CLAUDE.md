@@ -67,6 +67,9 @@ python3 scripts/validate_privacy.py
 python3 scripts/validate_appsec.py
 python3 scripts/validate_dependencies.py
 
+# Google ADK architecture & eval check (when adk profile is active)
+python3 scripts/validate_adk.py
+
 # Run pre-commit hooks
 pre-commit run --all-files
 ```

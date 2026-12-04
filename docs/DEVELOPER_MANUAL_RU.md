@@ -16,6 +16,7 @@
 | Создать новый пустой проект | `ai-scaffold --name my_app --target ~/M8_Coding/my_app --profiles python,docker` |
 | Создать проект со своими языками (напр. EN + AR) | `ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar --compliance UAE_PDPL` |
 | Создать готового Telegram RAG-бота | `ai-scaffold --name my_bot --target ~/M8_Coding/my_bot --template telegram-rag-bot` |
+| Создать AI-агента на Google ADK | `ai-scaffold --name support_agent --target ~/M8_Coding/support_agent --template adk-agent` |
 | Обновить старый проект под новые стандарты | `ai-upgrade --target ~/M8_Coding/my_app` |
 | Раскатать недостающие ключи переводов из `en` | `python3 scripts/sync_i18n.py --tag-untranslated` |
 | Проверить паритет всех словарей переводов | `python3 scripts/validate_i18n.py` |
@@ -45,6 +46,7 @@
 | `docker` | Деплой на VPS / сервер (почти всегда) | `standards/DOCKER.md` (multi-stage, non-root `USER`, healthcheck) |
 | `supabase` | БД PostgreSQL, авторизация, хранение данных | `standards/SUPABASE.md` + обязательный `ENABLE ROW LEVEL SECURITY` в SQL |
 | `n8n` | Сценарии автоматизации и вебхуки | `standards/N8N.md` + проверка JSON-воркфлоу (`validate_n8n.py`) |
+| `adk` | Автономные агенты на Google ADK (`adk web`, `adk eval`, Agent Engine) | `standards/ADK.md` + `DESIGN_SPEC.md`, `root_agent`, evalsets и модели (`validate_adk.py`) |
 
 **Типовые наборы:**
 - **Бот / Бэкенд / AI-агент:** `--profiles python,docker` *(по умолчанию)*
@@ -55,6 +57,7 @@
 ### Шаг 2. Выбор шаблона (`--template`)
 - `blank` *(по умолчанию)* — чистый каркас со стандартами, правилами AI, локализацией, валидаторами, `pre-commit` и GitHub Actions.
 - `telegram-rag-bot` — готовый боевой Wiki-First RAG бот (`aiogram 3.x`, Google GenAI SDK, голос/видео-кружки, `/admin`-панель, аудит SQLite, скрипты VPS).
+- `adk-agent` — готовый Google ADK агент (`DESIGN_SPEC.md`, `app/agent.py` с `root_agent` и PII-фильтром, `tests/eval/` для `adk eval`, `Dockerfile` и `Makefile` для `adk web` / Cloud Run / Agent Engine).
 
 ### Шаг 3. Выбор языков и приватности (`--locales`, `--compliance`)
 - Без флага `--locales` подключаются **7 базовых языков**: `en,de,fr,fi,ru,ka,el`.
@@ -228,5 +231,6 @@ ai-upgrade --target ~/M8_Coding/my_app
 | `PRIVACY COMPLIANCE FAILED` | `config/privacy-policy.json` противоречит законам (напр. GDPR с `opt-out`) или PII пишется в лог | Приведите `config/privacy-policy.json` к `standards/PRIVACY.md`, замаскируйте PII в логах и проверьте `python3 scripts/validate_privacy.py` |
 | `APPSEC VULNERABILITIES DETECTED` | Опасный SQL, XSS/слабый CSP, Prototype Pollution, несанитизированный CSV, `shell=True` или Zero-Trust CORS/JWT | Исправьте по `standards/SECURITY_APPSEC.md` (параметризация SQL, `sanitize_csv_cell()`, строгий CSP или `# appsec-ignore: <причина>`) |
 | `DEPENDENCY & MODULE COMPATIBILITY FAILED` | Пакет без версии, дубликат в `requirements.txt`, устаревший модуль (`pycrypto`) или `:latest` в Docker | Зафиксируйте версию, уберите дубликаты, замените устаревший пакет и запустите `python3 scripts/validate_dependencies.py` |
+| `ADK VALIDATION FAILED` | Нет `DESIGN_SPEC.md`, отсутствует `root_agent` / экспорт в `__init__.py`, сломан `eval_config.json` или неверный импорт ADK tool | Проверьте по `standards/ADK.md`, добавьте `from . import agent` в `app/__init__.py` и запустите `python3 scripts/validate_adk.py` |
 | `pre-commit not found` или хуки не срабатывают | В проекте не активированы Git-хуки | Выполните `./scripts/install_hooks.sh` |
 | `No module named pytest` | В системном Python не установлены зависимости проекта | Создайте/активируйте `.venv` (`python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`) |

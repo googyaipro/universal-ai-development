@@ -16,6 +16,7 @@ A practical, scenario-based reference ("Task -> Command") for everyday engineeri
 | Scaffold a new blank project | `ai-scaffold --name my_app --target ~/M8_Coding/my_app --profiles python,docker` |
 | Scaffold project with custom locales (e.g. EN + AR) | `ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar --compliance UAE_PDPL` |
 | Scaffold production Telegram RAG bot | `ai-scaffold --name my_bot --target ~/M8_Coding/my_bot --template telegram-rag-bot` |
+| Scaffold Google ADK AI agent | `ai-scaffold --name support_agent --target ~/M8_Coding/support_agent --template adk-agent` |
 | Upgrade existing project to latest standards | `ai-upgrade --target ~/M8_Coding/my_app` |
 | Sync missing translation keys from `en` | `python3 scripts/sync_i18n.py --tag-untranslated` |
 | Validate all translation dictionaries | `python3 scripts/validate_i18n.py` |
@@ -45,6 +46,7 @@ Your initial `--profiles` choice is **not permanent** — it simply writes `conf
 | `docker` | Any service deployed to a VPS or server (recommended) | `standards/DOCKER.md` (multi-stage, non-root `USER`, healthcheck) |
 | `supabase` | PostgreSQL database, auth, user data storage | `standards/SUPABASE.md` + mandatory SQL `ENABLE ROW LEVEL SECURITY` check |
 | `n8n` | Business workflow automations and webhook pipelines | `standards/N8N.md` + automated workflow JSON check (`validate_n8n.py`) |
+| `adk` | Google ADK autonomous agents (`adk web`, `adk eval`, Agent Engine) | `standards/ADK.md` + `DESIGN_SPEC.md`, `root_agent`, evalsets & model check (`validate_adk.py`) |
 
 **Common presets:**
 - **Backend / Bot / AI Agent:** `--profiles python,docker` *(default)*
@@ -55,6 +57,7 @@ Your initial `--profiles` choice is **not permanent** — it simply writes `conf
 ### Step 2: Choose a Template (`--template`)
 - `blank` *(default)* — Clean repository with standards, AI rules, localization structure, quality scripts, pre-commit, and CI workflows.
 - `telegram-rag-bot` — Production-ready Wiki-First RAG Telegram bot (`aiogram 3.x`, Google GenAI SDK, voice/video perception, `/admin` panel, SQLite audit log, VPS scripts).
+- `adk-agent` — Production-ready Google ADK agent (`DESIGN_SPEC.md`, `app/agent.py` with `root_agent` + PII guardrail callback, `tests/eval/` for `adk eval`, `Dockerfile`, and `Makefile` for `adk web` / Cloud Run / Agent Engine).
 
 ### Step 3: Choose Languages & Compliance (`--locales`, `--compliance`)
 - Omit `--locales` to use the **7-language baseline**: `en,de,fr,fi,ru,ka,el`.
@@ -228,5 +231,6 @@ Full operational guide: [`templates/telegram-rag-bot/deploy/VPS_DEPLOYMENT_GUIDE
 | `PRIVACY COMPLIANCE FAILED` | `config/privacy-policy.json` contradicts active laws (e.g., GDPR with `opt-out`) or raw PII logged | Align `config/privacy-policy.json` with `standards/PRIVACY.md`, mask/redact logged PII, re-run `python3 scripts/validate_privacy.py` |
 | `APPSEC VULNERABILITIES DETECTED` | Unsafe SQL, XSS/weak CSP, Prototype Pollution, unsanitized CSV writer, `shell=True`, or Zero-Trust CORS/JWT | Follow `standards/SECURITY_APPSEC.md` (parameterize SQL, add `sanitize_csv_cell()`, fix CSP, or annotate intentional exception with `# appsec-ignore: <reason>`) |
 | `DEPENDENCY & MODULE COMPATIBILITY FAILED` | Unpinned package, duplicate requirement, deprecated module (`pycrypto`), or `:latest` Docker image | Pin explicit version constraints, deduplicate manifests, migrate deprecated packages, and re-run `python3 scripts/validate_dependencies.py` |
+| `ADK VALIDATION FAILED` | Missing `DESIGN_SPEC.md`, missing `root_agent` / `__init__.py` export, broken `eval_config.json`, or wrong ADK tool import | Follow `standards/ADK.md`, ensure `app/__init__.py` imports `agent`, fix evalsets, and re-run `python3 scripts/validate_adk.py` |
 | `pre-commit not found` or hook missing | Git hooks not initialized in repo | Run `./scripts/install_hooks.sh` |
 | `No module named pytest` | System Python lacks project test packages | Create/activate project `.venv` (`python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`) |

@@ -113,6 +113,16 @@ def validate_project() -> bool:
         ):
             overall_success = False
 
+    # 6. Google ADK profile checks
+    if "adk" in active_profiles:
+        adk_script = ROOT / "scripts" / "validate_adk.py"
+        if adk_script.is_file():
+            if not run_command(
+                [sys.executable, str(adk_script)],
+                "Google ADK architecture & eval check",
+            ):
+                overall_success = False
+
     # 3. Python profile checks
     if "python" in active_profiles:
         print("▶️  Checking Python syntax across codebase...")

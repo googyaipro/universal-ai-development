@@ -23,6 +23,7 @@
   - Privacy: standards/PRIVACY.md (config/privacy-policy.json — GDPR/UK GDPR/CCPA/PDPL/152-FZ, DSAR, consent ledger, PII redaction)
   - Payments: standards/PAYMENTS.md (Provider Adapter, PCI-DSS SAQ A, integer minor units, verified webhooks, Stripe/MoR, Telegram Stars, YooKassa 54-FZ)
   - AppSec & Supply-Chain: standards/SECURITY_APPSEC.md (CSV Injection, Prototype Pollution, SQLi, XSS/CSP, Zero-Trust, pinned dependencies)
+  - Google ADK: standards/ADK.md (DESIGN_SPEC.md, root_agent, PII callbacks, adk eval, Cloud Run / Agent Engine deploy)
 
 # 4. Security & Quality Gates
 - Zero secret leaks: never commit .env, private keys, or API tokens.

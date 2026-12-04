@@ -103,7 +103,8 @@ universal-ai-development/
 │   ├── GOOGLE_WORKSPACE.md      # Google Workspace MCP & gwscli standard
 │   ├── PRIVACY.md               # Multi-jurisdictional Privacy by Design
 │   ├── PAYMENTS.md              # Payment processing, PCI-DSS SAQ A & webhooks
-│   └── SECURITY_APPSEC.md       # AppSec, OWASP, Zero-Trust & supply-chain
+│   ├── SECURITY_APPSEC.md       # AppSec, OWASP, Zero-Trust & supply-chain
+│   └── ADK.md                   # Google ADK agents, callbacks, adk eval & deploy
 │
 ├── config/
 │   ├── i18n-policy.json         # Localization policy configuration
@@ -133,6 +134,7 @@ universal-ai-development/
 │   ├── validate_privacy.py      # Privacy policy & PII log redaction validator
 │   ├── validate_appsec.py       # AppSec & OWASP vulnerability SAST scanner
 │   ├── validate_dependencies.py # Module pinning & dependency compatibility gate
+│   ├── validate_adk.py          # Google ADK architecture & eval validator
 │   ├── security_check.py        # Secret leak & TLS/RLS/Docker vulnerability scanner
 │   ├── validate_n8n.py          # n8n workflow JSON validator
 │   └── validate_project.py      # Master project profile orchestrator
@@ -146,7 +148,7 @@ universal-ai-development/
 └── templates/
     ├── fullstack/               # FastAPI + React scaffolding
     ├── automation/              # n8n + Docker + Supabase scaffolding
-    └── ai-agent/                # Google GenAI SDK agent scaffolding
+    └── ai-agent/                # Google ADK agent blueprint (--template adk-agent)
 ```
 
 ---
@@ -188,6 +190,16 @@ ai-scaffold \
   --name auto_dealership_bot \
   --target /home/ingvar/clients/auto_dealership_bot \
   --template telegram-rag-bot
+```
+
+### Google ADK Blueprint: `adk-agent`
+Scaffolds a standardized Google Agent Development Kit (`google-adk`) project with `DESIGN_SPEC.md`, PII guardrail callbacks, `adk eval` evaluation harness, multi-stage `Dockerfile` (Cloud Run / VPS), and Vertex AI Agent Engine support:
+```bash
+ai-scaffold \
+  --name support_agent \
+  --target /home/ingvar/projects/support_agent \
+  --profiles python,adk,docker \
+  --template adk-agent
 ```
 
 ### Downstream Project Modernization & Upgrade

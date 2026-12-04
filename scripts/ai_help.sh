@@ -59,7 +59,8 @@ print_en() {
    ai-scaffold --name my_app --target ~/M8_Coding/my_app --profiles python,docker
    ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar --compliance UAE_PDPL
    ai-scaffold --name my_bot --target ~/M8_Coding/my_bot --template telegram-rag-bot
-   (Profiles: python, typescript, docker, supabase, n8n — editable anytime)
+   ai-scaffold --name my_agent --target ~/M8_Coding/my_agent --template adk-agent
+   (Profiles: python, typescript, docker, supabase, n8n, adk — editable anytime)
 
 2. DAILY WORKFLOW & QUALITY GATES
    python3 scripts/sync_i18n.py --tag-untranslated   # Propagate en keys to locales
@@ -96,7 +97,8 @@ print_ru() {
    ai-scaffold --name my_app --target ~/M8_Coding/my_app --profiles python,docker
    ai-scaffold --name dubai_app --target ~/M8_Coding/dubai_app --locales en,ar --compliance UAE_PDPL
    ai-scaffold --name my_bot --target ~/M8_Coding/my_bot --template telegram-rag-bot
-   (Профили: python, typescript, docker, supabase, n8n — можно менять позже)
+   ai-scaffold --name my_agent --target ~/M8_Coding/my_agent --template adk-agent
+   (Профили: python, typescript, docker, supabase, n8n, adk — можно менять позже)
 
 2. ЕЖЕДНЕВНАЯ РАБОТА И ПРОВЕРКИ
    python3 scripts/sync_i18n.py --tag-untranslated   # Раскатать ключи из en

@@ -294,3 +294,4 @@ Before implementing changes, the agent must check active profiles and adhere to 
 - `standards/PRIVACY.md`: Multi-jurisdictional Privacy by Design standard (GDPR, UK GDPR, CCPA/CPRA, UAE/KSA PDPL, 152-FZ, FADP, LGPD; governed by `config/privacy-policy.json`).
 - `standards/PAYMENTS.md`: Payment processing standard (Provider Adapter, PCI-DSS SAQ A, integer minor units, verified webhooks, idempotency, Stripe/MoR, Telegram Stars, YooKassa 54-FZ).
 - `standards/SECURITY_APPSEC.md`: AppSec, OWASP defense (CSV injection, Prototype Pollution, SQLi, XSS/CSP, SSRF), Zero-Trust, and supply-chain module compatibility standard.
+- `standards/ADK.md`: Google ADK (Agent Development Kit) standard (spec-driven `DESIGN_SPEC.md`, `root_agent`, callbacks, `adk eval`, Cloud Run / Agent Engine deploy).

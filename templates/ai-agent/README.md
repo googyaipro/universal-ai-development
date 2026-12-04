@@ -1,15 +1,47 @@
-# AI Agent Template (Google GenAI SDK, ADK, MCP)
+# ADK AI Agent Blueprint (Google Agent Development Kit)
+
+Production-ready Google ADK agent blueprint integrated with the **Universal AI Development Standard** (`DESIGN_SPEC.md`, Privacy-by-Design PII guardrails, AppSec gates, and `adk eval` evaluation harness).
 
 ## Architecture Overview
-- **SDK**: `google-genai` (Python >= 2.30.1) or `@google/genai` (TypeScript >= 2.29.1).
-- **Recommended Models**: `gemini-3.8-flash` (workhorse for agentic tasks), `gemini-4-argon` (complex deep reasoning).
-- **Protocols**: Model Context Protocol (MCP) clients, Tool use with strict JSON schema validation.
-- **Google Workspace Access**: Official Google Workspace MCP servers or `gwscli` (direct Workspace REST API calls are prohibited for AI agents; see `standards/GOOGLE_WORKSPACE.md`).
+- **Framework**: Google ADK (`google-adk>=1.0.0`) + Google GenAI SDK (`google-genai`).
+- **Default Model**: `gemini-3-flash-preview` (preserved across modifications unless explicitly requested).
+- **Guardrails**: `before_model_pii_guardrail` masks emails & phones prior to LLM inference (`app/callbacks.py`).
+- **Workspace Integrations**: Use `MCPToolset` (Google Workspace MCP servers) or `gwscli` per `standards/GOOGLE_WORKSPACE.md`.
 
-## Getting Started
-1. Consult:
-   - [standards/GLOBAL.md](../../standards/GLOBAL.md)
-   - [standards/PYTHON.md](../../standards/PYTHON.md)
-   - [standards/GOOGLE_WORKSPACE.md](../../standards/GOOGLE_WORKSPACE.md)
-2. Use environment variables for `GEMINI_API_KEY`.
-3. Adhere to Two-Phase Intent and Pre-flight Reconciliation for autonomous agent side-effects.
+## Quick Start (Local)
+```bash
+cp .env.example .env
+# Set GOOGLE_API_KEY (or GOOGLE_GENAI_USE_VERTEXAI=TRUE + GCP settings)
+
+make install
+make playground   # Launches interactive ADK Web UI (adk web .)
+```
+
+## Testing & Evaluation
+```bash
+# 1. Deterministic unit tests
+make test
+
+# 2. Behavioral agent evaluation (tool trajectory + grounded response)
+make eval
+
+# 3. Full framework quality, AppSec & ADK gates
+make validate
+```
+
+## Deployment Targets (Requires Explicit Human Approval)
+
+### 1. Docker / Cloud Run / Zero-Trust VPS
+```bash
+docker build -t adk-agent:v1 .
+docker run --rm -p 8080:8080 --env-file .env adk-agent:v1
+```
+Or deploy to Cloud Run:
+```bash
+adk deploy cloud_run --project=YOUR_GCP_PROJECT --region=us-central1 ./app
+```
+
+### 2. Vertex AI Agent Engine
+```bash
+adk deploy agent_engine --project=YOUR_GCP_PROJECT --region=us-central1 ./app
+```

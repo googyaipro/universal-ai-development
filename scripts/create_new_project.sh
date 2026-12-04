@@ -28,9 +28,9 @@ Options:
   -n, --name NAME       Project name (required for scaffolding)
   -t, --target PATH     Target project directory (required)
   -p, --profiles LIST   Comma-separated active profiles (default: python,docker)
-                        Available: python, typescript, docker, n8n, supabase
+                        Available: python, typescript, docker, n8n, supabase, adk
   -m, --template NAME   Production blueprint preset (default: blank)
-                        Available: blank, telegram-rag-bot
+                        Available: blank, telegram-rag-bot, adk-agent
   -l, --locales LIST    Comma-separated UI locales (default: en,de,fr,fi,ru,ka,el)
                         'en' is always included as default/fallback; RTL locales (e.g. ar, he) auto-detected
   -c, --compliance LIST Comma-separated privacy laws (default: EU_GDPR,UK_GDPR,US_CCPA)
@@ -47,6 +47,9 @@ Examples:
 
   # Scaffold full production-ready Wiki-first RAG Telegram bot
   $(basename "$0") --name clinic_bot --target /path/to/clinic_bot --template telegram-rag-bot
+
+  # Scaffold standardized Google ADK AI agent
+  $(basename "$0") --name support_agent --target /path/to/support_agent --profiles python,adk,docker --template adk-agent
 
   # Upgrade existing project to latest framework standards
   $(basename "$0") --upgrade --target /path/to/existing_project
@@ -148,7 +151,7 @@ cp -r "${TEMPLATE_ROOT}/.github/." "${TARGET_DIR}/.github/"
 # Build custom i18n-policy.json, privacy-policy.json, and project-profile.json
 echo "▶ Configuring i18n-policy.json, privacy-policy.json, and project-profile.json..."
 CONFIG_OUTPUT="$(
-TARGET_DIR="${TARGET_DIR}" PROJECT_NAME="${PROJECT_NAME}" RAW_PROFILES="${PROFILES}" RAW_LOCALES="${LOCALES}" RAW_COMPLIANCE="${COMPLIANCE}" python3 - <<'PY'
+TARGET_DIR="${TARGET_DIR}" PROJECT_NAME="${PROJECT_NAME}" RAW_PROFILES="${PROFILES}" RAW_LOCALES="${LOCALES}" RAW_COMPLIANCE="${COMPLIANCE}" TEMPLATE="${TEMPLATE}" python3 - <<'PY'
 import json
 import os
 import re
@@ -160,10 +163,13 @@ project_name = os.environ["PROJECT_NAME"]
 raw_profiles = os.environ["RAW_PROFILES"]
 raw_locales = os.environ["RAW_LOCALES"]
 raw_compliance = os.environ["RAW_COMPLIANCE"]
+template_name = os.environ["TEMPLATE"]
 
 profiles = [p.strip() for p in raw_profiles.split(",") if p.strip()]
 if not profiles:
     profiles = ["python", "docker"]
+if template_name == "adk-agent" and "adk" not in profiles:
+    profiles.append("adk")
 
 locale_pattern = re.compile(r"^[a-z]{2,3}(-[a-z0-9]{2,4})?$")
 locales: list[str] = []
@@ -364,6 +370,17 @@ if [[ "${TEMPLATE}" == "telegram-rag-bot" ]]; then
     sed -i "s/smart_bot_service/${PROJECT_NAME}_service/g" "${TARGET_DIR}/docker-compose.yml"
     sed -i "s/smart_bot/${PROJECT_NAME}/g" "${TARGET_DIR}/docker-compose.yml"
     sed -i "s/# Smart Bot/# ${PROJECT_NAME}/g" "${TARGET_DIR}/README.md"
+
+elif [[ "${TEMPLATE}" == "adk-agent" ]]; then
+    TEMPLATE_SRC="${TEMPLATE_ROOT}/templates/ai-agent"
+    if [[ ! -d "${TEMPLATE_SRC}" ]]; then
+        echo "Error: Template '${TEMPLATE}' not found at ${TEMPLATE_SRC}" >&2
+        exit 1
+    fi
+
+    echo "▶ Injecting 'adk-agent' Google ADK blueprint..."
+    cp -r "${TEMPLATE_SRC}/." "${TARGET_DIR}/"
+    sed -i "s/# ADK AI Agent Blueprint/# ${PROJECT_NAME}/g" "${TARGET_DIR}/README.md"
 
 elif [[ "${TEMPLATE}" == "blank" ]]; then
     # Generate base README.md for new blank project

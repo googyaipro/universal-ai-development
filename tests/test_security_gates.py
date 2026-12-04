@@ -15,6 +15,7 @@ SCRIPTS_DIR = ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+import validate_adk  # noqa: E402
 import validate_appsec  # noqa: E402
 import validate_dependencies  # noqa: E402
 import validate_privacy  # noqa: E402
@@ -211,6 +212,43 @@ class TestDependencyCompatibilityGate(unittest.TestCase):
             )
             self.assertEqual(res.returncode, 1)
             self.assertIn("google-generativeai", res.stderr)
+
+
+class TestAdkValidationGate(unittest.TestCase):
+    """Verify Google ADK project structure, eval schema, and anti-pattern checks."""
+
+    def test_template_ai_agent_passes_adk_validation(self) -> None:
+        adk_template = ROOT / "templates" / "ai-agent"
+        self.assertEqual(validate_adk.validate_adk_project(adk_template), [])
+
+    def test_missing_design_spec_and_bad_imports_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            app_dir = tmp_dir / "app"
+            app_dir.mkdir(parents=True)
+            (app_dir / "__init__.py").write_text("from . import agent\n", encoding="utf-8")
+            (app_dir / "agent.py").write_text(
+                "from google.adk.tools import load_web_page\n"
+                "from google.adk.agents import Agent\n"
+                'root_agent = Agent(name="a", model="gemini-1.5-flash")\n',
+                encoding="utf-8",
+            )
+            eval_dir = tmp_dir / "tests" / "eval" / "evalsets"
+            eval_dir.mkdir(parents=True)
+            (tmp_dir / "tests" / "eval" / "eval_config.json").write_text(
+                json.dumps({"criteria": {"tool_trajectory_avg_score": 1.0}}),
+                encoding="utf-8",
+            )
+            (eval_dir / "smoke.evalset.json").write_text(
+                json.dumps({"eval_set_id": "s", "eval_cases": []}),
+                encoding="utf-8",
+            )
+
+            errors = validate_adk.validate_adk_project(tmp_dir)
+            joined = "\n".join(errors)
+            self.assertIn("DESIGN_SPEC.md", joined)
+            self.assertIn("Wrong ADK tool import", joined)
+            self.assertIn("Deprecated Gemini 1.5/2.0 model", joined)
 
 
 if __name__ == "__main__":
