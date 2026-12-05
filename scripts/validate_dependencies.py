@@ -22,6 +22,8 @@ import json
 import re
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -221,6 +223,11 @@ def main() -> int:
         action="store_true",
         help="Run 'python3 -m pip check' to verify active Python environment compatibility",
     )
+    parser.add_argument(
+        "--check-latest",
+        action="store_true",
+        help="Query PyPI JSON API to audit declared Python packages against latest releases",
+    )
     args = parser.parse_args()
 
     scan_root = args.root.resolve() if args.root else ROOT
@@ -271,7 +278,59 @@ def main() -> int:
     print(
         f"✅ Dependency & module compatibility check passed ({checked_count} manifest/Docker file(s) checked)."
     )
+
+    if args.check_latest:
+        req_files = [
+            p
+            for p in sorted(candidates)
+            if p.name.lower().startswith("requirements") and p.name.lower().endswith(".txt")
+        ]
+        check_latest_pypi(req_files)
+
     return 0
+
+
+def check_latest_pypi(req_files: list[Path]) -> None:
+    """Query PyPI JSON API for declared Python requirements and flag major version lag."""
+    declared: dict[str, list[str]] = {}
+    for req_path in req_files:
+        for raw_line in req_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw_line.split("#", 1)[0].strip()
+            if not line or line.startswith(("-", "git+")) or "://" in line:
+                continue
+            spec = line.split(";", 1)[0].strip()
+            match = REQ_NAME_PATTERN.match(spec)
+            if match:
+                norm = normalize_pkg_name(match.group(1))
+                declared.setdefault(norm, [])
+                if spec not in declared[norm]:
+                    declared[norm].append(spec)
+
+    if not declared:
+        print("ℹ️  No Python packages found for --check-latest.")
+        return
+
+    print("\n▶ Auditing declared Python packages against PyPI (https://pypi.org):")
+    for pkg in sorted(declared):
+        specs = ", ".join(declared[pkg])
+        url = f"https://pypi.org/pypi/{pkg}/json"
+        try:
+            with urllib.request.urlopen(url, timeout=8) as resp:
+                info = json.loads(resp.read().decode("utf-8"))["info"]
+            latest = str(info.get("version", "unknown"))
+            req_py = info.get("requires_python") or "any"
+            latest_major_match = re.match(r"^(\d+)", latest)
+            latest_major = int(latest_major_match.group(1)) if latest_major_match else None
+
+            warn = ""
+            if latest_major is not None:
+                ver_nums = re.findall(r"(?:==|>=|~=)\s*(\d+)\.", specs)
+                if ver_nums and all(int(m) < latest_major for m in ver_nums):
+                    warn = f" ⚠️ major version lag (latest major: {latest_major}.x)"
+
+            print(f"  • {pkg}: declared=[{specs}] | latest={latest} | requires_python={req_py}{warn}")
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as err:
+            print(f"  • {pkg}: declared=[{specs}] | PyPI lookup failed ({err})")
 
 
 if __name__ == "__main__":

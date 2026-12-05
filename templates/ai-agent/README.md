@@ -3,7 +3,7 @@
 Production-ready Google ADK agent blueprint integrated with the **Universal AI Development Standard** (`DESIGN_SPEC.md`, Privacy-by-Design PII guardrails, AppSec gates, and `adk eval` evaluation harness).
 
 ## Architecture Overview
-- **Framework**: Google ADK (`google-adk>=1.0.0`) + Google GenAI SDK (`google-genai`).
+- **Framework**: Google ADK (`google-adk>=2.16.0`) + Google GenAI SDK (`google-genai>=3.7.0`).
 - **Default Model**: `gemini-3-flash-preview` (preserved across modifications unless explicitly requested).
 - **Guardrails**: `before_model_pii_guardrail` masks emails & phones prior to LLM inference (`app/callbacks.py`).
 - **Workspace Integrations**: Use `MCPToolset` (Google Workspace MCP servers) or `gwscli` per `standards/GOOGLE_WORKSPACE.md`.
