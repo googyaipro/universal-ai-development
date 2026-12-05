@@ -251,5 +251,32 @@ class TestAdkValidationGate(unittest.TestCase):
             self.assertIn("Deprecated Gemini 1.5/2.0 model", joined)
 
 
+class TestGitignoreAwareSecurityScan(unittest.TestCase):
+    """Verify security_check.py ignores gitignored local .env but catches force-staged .env."""
+
+    def test_gitignored_env_allowed_and_force_staged_env_blocked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(tmp_dir)], check=True)
+            (tmp_dir / ".gitignore").write_text(".env\n.adk/\n", encoding="utf-8")
+            (tmp_dir / ".env").write_text("LOCAL_TEST_KEY=safe_local_only\n", encoding="utf-8")
+
+            res_clean = subprocess.run(
+                [sys.executable, str(SCRIPTS_DIR / "security_check.py"), "--root", str(tmp_dir)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res_clean.returncode, 0, res_clean.stderr)
+
+            subprocess.run(["git", "-C", str(tmp_dir), "add", "-f", ".env"], check=True)
+            res_staged = subprocess.run(
+                [sys.executable, str(SCRIPTS_DIR / "security_check.py"), "--root", str(tmp_dir)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res_staged.returncode, 1)
+            self.assertIn("Forbidden environment file '.env'", res_staged.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

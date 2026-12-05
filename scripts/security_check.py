@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -147,12 +148,38 @@ def scan_file(path: Path) -> list[str]:
     return violations
 
 
+def collect_repo_files(root_dir: Path) -> list[Path]:
+    """Enumerate tracked, staged, and non-ignored files in Git repos; fallback to rglob."""
+    if (root_dir / ".git").exists():
+        result = subprocess.run(
+            ["git", "-C", str(root_dir), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True,
+        )
+        if result.returncode == 0:
+            files: list[Path] = []
+            for raw_rel in result.stdout.split(b"\x00"):
+                if not raw_rel:
+                    continue
+                candidate = root_dir / raw_rel.decode("utf-8", errors="ignore")
+                if candidate.is_file():
+                    files.append(candidate)
+            return files
+    return [p for p in root_dir.rglob("*") if p.is_file()]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Scan codebase for security violations and secrets.")
     parser.add_argument("files", nargs="*", help="Optional specific files to scan")
     parser.add_argument("--sql", action="store_true", help="Focus on SQL migration checks")
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=None,
+        help="Optional root directory to scan (defaults to repository root)",
+    )
     args = parser.parse_args()
 
+    scan_root = args.root.resolve() if args.root else ROOT
     files_to_scan: list[Path] = []
     if args.files:
         for f in args.files:
@@ -160,8 +187,8 @@ def main() -> int:
             if p.is_file() and not is_ignored(p):
                 files_to_scan.append(p)
     else:
-        for p in ROOT.rglob("*"):
-            if p.is_file() and not is_ignored(p):
+        for p in collect_repo_files(scan_root):
+            if not is_ignored(p):
                 files_to_scan.append(p)
 
     all_violations: list[str] = []

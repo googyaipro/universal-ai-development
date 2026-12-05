@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -169,10 +170,29 @@ def is_ignored(path: Path) -> bool:
     return any(part in IGNORE_DIRS for part in path.parts)
 
 
+def collect_repo_files(root_dir: Path) -> list[Path]:
+    """Enumerate tracked, staged, and non-ignored files in Git repos; fallback to rglob."""
+    if (root_dir / ".git").exists():
+        result = subprocess.run(
+            ["git", "-C", str(root_dir), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True,
+        )
+        if result.returncode == 0:
+            files: list[Path] = []
+            for raw_rel in result.stdout.split(b"\x00"):
+                if not raw_rel:
+                    continue
+                candidate = root_dir / raw_rel.decode("utf-8", errors="ignore")
+                if candidate.is_file():
+                    files.append(candidate)
+            return files
+    return [p for p in root_dir.rglob("*") if p.is_file()]
+
+
 def scan_pii_logs(root_dir: Path) -> list[str]:
     violations: list[str] = []
-    for path in root_dir.rglob("*"):
-        if not path.is_file() or is_ignored(path):
+    for path in collect_repo_files(root_dir):
+        if is_ignored(path):
             continue
         if path.suffix.lower() not in CODE_EXTENSIONS:
             continue
